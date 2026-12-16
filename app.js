@@ -1,4 +1,5 @@
 const STORAGE_KEY = "atlas-os-v1";
+const EVENTS_STORAGE_KEY = "atlas-os-events-v1";
 const $ = s => document.querySelector(s);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
@@ -15,7 +16,7 @@ function loadData() {
         deadline:p.deadline||"", subtasks:Array.isArray(p.subtasks)?p.subtasks.map(st=>({id:st.id||uid(),text:st.text||"",done:!!st.done})):[],
         createdAt:p.createdAt||Date.now()
       })) : [],
-      events: Array.isArray(s.events) ? s.events : [],
+      events: (()=>{ try { const saved=JSON.parse(localStorage.getItem(EVENTS_STORAGE_KEY)); if(Array.isArray(saved)) return saved; } catch {} return Array.isArray(s.events)?s.events:[]; })(),
       transactions: Array.isArray(s.transactions) ? s.transactions.map(t=>({
         id:t.id||uid(), type:t.type==="income"?"income":"expense",
         amount:Math.max(0,Number(t.amount)||0), category:String(t.category||"Другое"),
@@ -38,7 +39,19 @@ function toast(msg) {
   const el=$("#toast"); el.textContent=msg; el.classList.add("show");
   clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2200);
 }
-function save(msg) { localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); render(); if(msg)toast(msg); }
+function persistEvents() {
+  const payload=JSON.stringify(data.events);
+  localStorage.setItem(EVENTS_STORAGE_KEY,payload);
+  const check=JSON.parse(localStorage.getItem(EVENTS_STORAGE_KEY)||"null");
+  if(!Array.isArray(check)||check.length!==data.events.length) throw new Error("Event storage verification failed");
+}
+function save(msg) {
+  // Calendar events are stored separately so a large general workspace cannot block them.
+  const snapshot={...data,events:[]};
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(snapshot));
+  render(); if(msg)toast(msg);
+}
+try { if(!localStorage.getItem(EVENTS_STORAGE_KEY)&&data.events.length) persistEvents(); } catch(err) { console.warn("Atlas OS event migration:",err); }
 function formatDate(v) { if(!v)return "Без срока"; return new Date(v+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}); }
 function safeDate(v) { return v ? new Date(v+"T00:00:00") : null; }
 
@@ -151,7 +164,12 @@ function eventCard(e) {
   const desc=document.createElement("div");desc.className="project-description";desc.textContent=e.description||"";
   main.append(title,date);if(e.description)main.append(desc);
   const del=document.createElement("button");del.className="icon-button";del.textContent="×";del.setAttribute("aria-label","Удалить событие");
-  del.addEventListener("click",()=>{data.events=data.events.filter(x=>x.id!==e.id);save("Событие удалено");});
+  del.addEventListener("click",()=>{
+    const previous=data.events;
+    data.events=previous.filter(x=>x.id!==e.id);
+    try { persistEvents(); render(); toast("Событие удалено"); }
+    catch(err) { data.events=previous; toast("Не удалось удалить событие. Данные не изменены."); }
+  });
   top.append(main,del);card.append(top);return card;
 }
 function calendarKey(year, month, day) {
@@ -451,13 +469,18 @@ $("#event-form").addEventListener("submit",e=>{
   const title=$("#event-title").value.trim(),date=$("#event-date").value;
   if(!title||!date){toast("Укажи название и дату события");return;}
   const event={id:uid(),title,date,time:$("#event-time").value||"",description:$("#event-description").value.trim()};
+  const previous=data.events;
+  data.events=[...previous,event];
   try{
-    data.events.push(event);
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    persistEvents();
     selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");
     e.target.reset();e.target.hidden=true;
     render();toast("Событие сохранено");
-  }catch(err){data.events=data.events.filter(x=>x.id!==event.id);toast("Не удалось сохранить событие. Проверь память браузера.");}
+  }catch(err){
+    data.events=previous;
+    console.error("Atlas OS event save failed:",err);
+    toast("Не удалось сохранить событие. Проверь свободное место браузера.");
+  }
 });
 $("#export-data").addEventListener("click",()=>{
   const backup={format:"atlas-os-backup",version:2,exportedAt:new Date().toISOString(),data};
@@ -482,7 +505,7 @@ $("#import-data-input").addEventListener("change",async e=>{
       monthlyBudget:Math.max(0,Number(incoming.monthlyBudget)||0),
       habits:Array.isArray(incoming.habits)?incoming.habits.map(h=>({id:h.id||uid(),name:String(h.name||"Привычка"),target:Math.min(7,Math.max(1,Number(h.target)||7)),logs:Array.isArray(h.logs)?h.logs:[],createdAt:h.createdAt||Date.now()})):[]
     };
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));$("#user-name").value=data.settings.name;updateGreeting();renderProjectSelect();render();toast("Резервная копия восстановлена");
+    persistEvents();localStorage.setItem(STORAGE_KEY,JSON.stringify({...data,events:[]}));$("#user-name").value=data.settings.name;updateGreeting();renderProjectSelect();render();toast("Резервная копия восстановлена");
   }catch(err){alert("Не удалось восстановить файл: "+err.message);}
   e.target.value="";
 });
