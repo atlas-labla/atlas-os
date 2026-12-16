@@ -25,9 +25,10 @@ function loadData() {
         id:g.id||uid(), name:String(g.name||"Цель"), target:Math.max(1,Number(g.target)||1),
         saved:Math.max(0,Number(g.saved)||0), deadline:g.deadline||"", createdAt:g.createdAt||Date.now()
       })) : [],
-      monthlyBudget: Math.max(0,Number(s.monthlyBudget)||0)
+      monthlyBudget: Math.max(0,Number(s.monthlyBudget)||0),
+      habits: Array.isArray(s.habits) ? s.habits.map(h=>({id:h.id||uid(),name:String(h.name||"Привычка"),target:Math.min(7,Math.max(1,Number(h.target)||7)),logs:Array.isArray(h.logs)?[...new Set(h.logs.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))]:[],createdAt:h.createdAt||Date.now()})) : []
     };
-   } catch { return {tasks:[],notes:[],settings:{name:""},projects:[],events:[],transactions:[],financeGoals:[],monthlyBudget:0}; }
+   } catch { return {tasks:[],notes:[],settings:{name:""},projects:[],events:[],transactions:[],financeGoals:[],monthlyBudget:0,habits:[]}; }
 }
 let data = loadData(), currentFilter = "all", editingNoteId = null, currentProjectFilter = "active", currentFinanceFilter = "all";
 let analyticsMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -300,6 +301,41 @@ function renderFinance() {
   renderAnalytics();
 }
 
+function dateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function dayShift(key,delta){const d=new Date(key+"T00:00:00");d.setDate(d.getDate()+delta);return dateKey(d);}
+function habitStats(h){
+  const today=dateKey(),last7=Array.from({length:7},(_,i)=>dayShift(today,-6+i)),last30=Array.from({length:30},(_,i)=>dayShift(today,-29+i));
+  const count7=last7.filter(x=>h.logs.includes(x)).length,count30=last30.filter(x=>h.logs.includes(x)).length;
+  let streak=0, cursor=h.logs.includes(today)?today:dayShift(today,-1);
+  while(h.logs.includes(cursor)&&streak<3650){streak++;cursor=dayShift(cursor,-1);}
+  return {count7,count30,streak,pct7:Math.round(count7/7*100),pct30:Math.round(count30/30*100)};
+}
+function habitCard(h){
+  const card=document.createElement("article");card.className="habit-card";
+  const top=document.createElement("div");top.className="habit-card-top";
+  const main=document.createElement("div");main.className="habit-main";
+  const name=document.createElement("strong");name.textContent=h.name;
+  const meta=document.createElement("small");meta.textContent=`Цель: ${h.target} ${h.target===1?"раз":"раза"} в неделю`;
+  main.append(name,meta);
+  const del=document.createElement("button");del.type="button";del.className="icon-button";del.textContent="×";del.setAttribute("aria-label","Удалить привычку");del.addEventListener("click",()=>{if(confirm(`Удалить привычку «${h.name}» и её историю?`)){data.habits=data.habits.filter(x=>x.id!==h.id);save("Привычка удалена");}});
+  top.append(main,del);
+  const today=dateKey(),done=h.logs.includes(today);
+  const check=document.createElement("button");check.type="button";check.className=`habit-check ${done?"checked":""}`;check.textContent=done?"✓ Выполнено сегодня":"Отметить выполнение";
+  check.addEventListener("click",()=>{h.logs=done?h.logs.filter(x=>x!==today):[...h.logs,today];save(done?"Отметка отменена":"Привычка выполнена");});
+  const st=habitStats(h);const stats=document.createElement("div");stats.className="habit-stats";
+  [["Серия",`${st.streak} дн.`],["7 дней",`${st.count7}/7`],["30 дней",`${st.count30}/30`]].forEach(([a,b])=>{const box=document.createElement("div");const l=document.createElement("small");l.textContent=a;const v=document.createElement("b");v.textContent=b;box.append(l,v);stats.append(box);});
+  const week=document.createElement("div");week.className="habit-week";const labels=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];const mondayOffset=(new Date(today+"T00:00:00").getDay()+6)%7;const monday=dayShift(today,-mondayOffset);
+  labels.forEach((label,i)=>{const cell=document.createElement("div");cell.className="habit-day"+(h.logs.includes(dayShift(monday,i))?" done":"")+(dayShift(monday,i)===today?" current":"");const dot=document.createElement("span");dot.textContent=h.logs.includes(dayShift(monday,i))?"✓":"·";const txt=document.createElement("small");txt.textContent=label;cell.append(dot,txt);week.append(cell);});
+  card.append(top,check,stats,week);return card;
+}
+function renderHabits(){
+ const habits=data.habits;$("#habit-list").replaceChildren(...habits.map(habitCard));$("#habit-empty").hidden=habits.length>0;
+ const total=habits.length,done=habits.filter(h=>h.logs.includes(dateKey())).length;$("#habit-today-summary").textContent=`${done} из ${total} выполнено сегодня`;
+ const s7=habits.reduce((n,h)=>n+habitStats(h).count7,0),s30=habits.reduce((n,h)=>n+habitStats(h).count30,0);
+ $("#habit-week-total").textContent=s7;$("#habit-month-total").textContent=s30;
+ const weeklyTarget=habits.reduce((n,h)=>n+h.target,0);$("#habit-week-rate").textContent=weeklyTarget?`${Math.min(100,Math.round(s7/weeklyTarget*100))}%`:"—";
+}
+
 function render() {
   const done=data.tasks.filter(t=>t.done).length;
   $("#home-task-count").textContent=`${done}/${data.tasks.length}`;
@@ -341,6 +377,7 @@ function render() {
   renderCalendar();
 
   renderFinance();
+  renderHabits();
 }
 function showScreen(name) {
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===`screen-${name}`));
@@ -388,7 +425,9 @@ document.querySelectorAll("[data-finance-filter]").forEach(b=>b.addEventListener
   currentFinanceFilter=b.dataset.financeFilter;
   document.querySelectorAll("[data-finance-filter]").forEach(x=>x.classList.toggle("selected",x===b));
   renderFinance();
+  renderHabits();
 }));
+$("#habit-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#habit-name").value.trim(),target=Number($("#habit-target").value);if(!name)return;data.habits.unshift({id:uid(),name,target:Math.min(7,Math.max(1,target)),logs:[],createdAt:Date.now()});e.target.reset();$("#habit-target").value="7";save("Привычка добавлена");});
 $("#project-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#project-name").value.trim();if(!name)return;data.projects.unshift({id:uid(),name,description:$("#project-description").value.trim(),done:false,archived:false,priority:$("#project-priority").value,deadline:$("#project-deadline").value,subtasks:[],createdAt:Date.now()});e.target.reset();save("Проект создан");});
 $("#event-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#event-title").value.trim(),date=$("#event-date").value;if(!title||!date)return;data.events.push({id:uid(),title,date,time:$("#event-time").value,description:$("#event-description").value.trim()});selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");e.target.reset();save("Событие добавлено");});
 $("#export-data").addEventListener("click",()=>{
@@ -411,7 +450,8 @@ $("#import-data-input").addEventListener("change",async e=>{
       events:Array.isArray(incoming.events)?incoming.events:[],
       transactions:Array.isArray(incoming.transactions)?incoming.transactions:[],
       financeGoals:Array.isArray(incoming.financeGoals)?incoming.financeGoals:[],
-      monthlyBudget:Math.max(0,Number(incoming.monthlyBudget)||0)
+      monthlyBudget:Math.max(0,Number(incoming.monthlyBudget)||0),
+      habits:Array.isArray(incoming.habits)?incoming.habits.map(h=>({id:h.id||uid(),name:String(h.name||"Привычка"),target:Math.min(7,Math.max(1,Number(h.target)||7)),logs:Array.isArray(h.logs)?h.logs:[],createdAt:h.createdAt||Date.now()})):[]
     };
     localStorage.setItem(STORAGE_KEY,JSON.stringify(data));$("#user-name").value=data.settings.name;updateGreeting();renderProjectSelect();render();toast("Резервная копия восстановлена");
   }catch(err){alert("Не удалось восстановить файл: "+err.message);}

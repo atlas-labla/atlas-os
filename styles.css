@@ -107,3 +107,18 @@ button,input,textarea,select{font:inherit}.app-shell{max-width:680px;margin:0 au
 .trend-bar{width:100%;min-height:3px;background:linear-gradient(180deg,#c4adff,#8060d1);border-radius:7px 7px 3px 3px}
 .trend-column>span{font-size:9px;color:var(--muted);text-transform:capitalize}
 @media(max-width:370px){.analytics-kpis{gap:4px}.analytics-kpis>div{padding:7px}.analytics-kpis strong{font-size:10px}}
+
+
+/* Atlas OS 1.7 — habits and consistency */
+.habit-today-summary{display:block;font-size:18px;color:var(--accent);margin:4px 0 13px}
+.habit-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.habit-overview>div{background:#1d202c;border:1px solid var(--line);border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.habit-overview small{font-size:8px;color:var(--muted)}.habit-overview b{font-size:15px}
+.habit-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.habit-card{background:linear-gradient(145deg,#292d3b,#222531);border:1px solid var(--line);border-radius:14px;padding:13px}
+.habit-card-top{display:flex;align-items:flex-start;gap:8px}.habit-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.habit-main strong{font-size:12px;overflow-wrap:anywhere}.habit-main small{font-size:9px;color:var(--muted)}
+.habit-check{width:100%;margin:12px 0 10px;padding:10px;border:1px solid #8069b9;border-radius:10px;background:#40345c;color:#eee7ff;font-size:10px;font-weight:800}.habit-check.checked{background:#29483e;border-color:#527e69;color:#c9f2d9}
+.habit-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.habit-stats>div{display:flex;flex-direction:column;gap:4px;background:#1d202c;border-radius:9px;padding:8px}.habit-stats small{font-size:8px;color:var(--muted)}.habit-stats b{font-size:11px}
+.habit-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:11px}.habit-day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;background:#1d202c;border:1px solid transparent;border-radius:8px}.habit-day span{font-size:12px;color:#7e8495}.habit-day small{font-size:8px;color:var(--muted)}.habit-day.done span{color:#a8e6c1}.habit-day.current{border-color:#9278d6}
+.bottom-nav{overflow-x:auto;justify-content:flex-start}.nav-item{flex:0 0 12.5%;min-width:0}.nav-item small{white-space:nowrap}
+@media(max-width:370px){.nav-item{flex-basis:12.5%}.nav-item small{font-size:7px}.habit-overview{gap:4px}.habit-overview>div{padding:7px}.habit-overview b{font-size:12px}}

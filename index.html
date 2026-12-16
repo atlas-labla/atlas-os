@@ -53,7 +53,7 @@
   <section class="module-grid">
     <button class="module-tile panel" data-go="projects"><span>◇</span><b>Проекты</b><small id="home-project-count">0 проектов</small></button>
     <button class="module-tile panel" data-go="calendar"><span>▦</span><b>Календарь</b><small id="home-event-count">0 событий</small></button>
-    <article class="module-tile panel muted-tile"><span>₽</span><b>Финансы</b><small>В следующем обновлении</small></article>
+    <article class="module-tile panel muted-tile"><span>₽</span><b>Финансы</b><small>Управление бюджетом</small></article>
     <article class="module-tile panel muted-tile"><span>↗</span><b>Тренировки</b><small>В следующем обновлении</small></article>
   </section>
 </section>
@@ -229,6 +229,28 @@
   </section>
 </section>
 
+<section class="screen" id="screen-habits">
+  <div class="section-head"><div><p class="eyebrow">DAILY CONSISTENCY</p><h2>Мой ритм</h2></div></div>
+  <section class="panel module">
+    <div class="module-head"><div><p class="eyebrow">TODAY</p><h3>Ежедневный прогресс</h3></div><span class="module-mark">01</span></div>
+    <strong id="habit-today-summary" class="habit-today-summary">0 из 0 выполнено сегодня</strong>
+    <div class="habit-overview"><div><small>Отметки за 7 дней</small><b id="habit-week-total">0</b></div><div><small>Отметки за 30 дней</small><b id="habit-month-total">0</b></div><div><small>Выполнение за неделю</small><b id="habit-week-rate">—</b></div></div>
+  </section>
+  <section class="panel module">
+    <div class="module-head"><div><p class="eyebrow">BUILD A ROUTINE</p><h3>Добавить привычку</h3></div></div>
+    <form id="habit-form" class="stack-form">
+      <label>Название<input id="habit-name" maxlength="70" placeholder="Например, читать 20 минут" required></label>
+      <label>Цель на неделю<select id="habit-target"><option value="7">Каждый день · 7 раз</option><option value="6">6 раз в неделю</option><option value="5">5 раз в неделю</option><option value="4">4 раза в неделю</option><option value="3">3 раза в неделю</option><option value="2">2 раза в неделю</option><option value="1">1 раз в неделю</option></select></label>
+      <button class="primary-button full-button" type="submit">Создать привычку</button>
+    </form>
+  </section>
+  <section class="module">
+    <div class="module-head"><div><p class="eyebrow">YOUR ROUTINE</p><h3>Мои привычки</h3></div></div>
+    <div id="habit-list" class="habit-list"></div><p id="habit-empty" class="empty-state">Пока привычек нет. Добавь первую и отмечай выполнение каждый день.</p>
+  </section>
+  <p class="tiny-warning">История привычек хранится локально на этом устройстве и включается в резервную копию Atlas OS.</p>
+</section>
+
 <section class="screen" id="screen-settings">
   <div class="section-head"><div><p class="eyebrow">PREFERENCES</p><h2>Настройки</h2></div></div>
   <section class="panel module stack-form">
@@ -245,7 +267,7 @@
     </div>
     <p class="tiny-warning">Импорт заменит текущие данные данными из резервной копии. Перед импортом рекомендуется сначала экспортировать текущую версию.</p>
   </section>
-  <p class="settings-version">Atlas OS · версия 1.6</p>
+  <p class="settings-version">Atlas OS · версия 1.7</p>
 </section>
 </main>
 
@@ -256,6 +278,7 @@
   <button class="nav-item" data-screen="projects"><span>◇</span><small>Проекты</small></button>
   <button class="nav-item" data-screen="calendar"><span>▦</span><small>Календарь</small></button>
   <button class="nav-item" data-screen="finance"><span>₽</span><small>Финансы</small></button>
+  <button class="nav-item" data-screen="habits"><span>◷</span><small>Ритм</small></button>
   <button class="nav-item" data-screen="settings"><span>⚙</span><small>Ещё</small></button>
 </nav>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
