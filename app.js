@@ -23,13 +23,14 @@ function loadData() {
       })) : [],
       financeGoals: Array.isArray(s.financeGoals) ? s.financeGoals.map(g=>({
         id:g.id||uid(), name:String(g.name||"Цель"), target:Math.max(1,Number(g.target)||1),
-        saved:Math.max(0,Number(g.saved)||0), createdAt:g.createdAt||Date.now()
+        saved:Math.max(0,Number(g.saved)||0), deadline:g.deadline||"", createdAt:g.createdAt||Date.now()
       })) : [],
       monthlyBudget: Math.max(0,Number(s.monthlyBudget)||0)
     };
    } catch { return {tasks:[],notes:[],settings:{name:""},projects:[],events:[],transactions:[],financeGoals:[],monthlyBudget:0}; }
 }
 let data = loadData(), currentFilter = "all", editingNoteId = null, currentProjectFilter = "active", currentFinanceFilter = "all";
+let analyticsMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let selectedCalendarDate = new Date().toISOString().slice(0,10);
 function toast(msg) {
@@ -194,6 +195,54 @@ function rubles(value) {
 function currentMonthKey() {
   const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
 }
+function monthKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+}
+function renderAnalytics() {
+  const key=monthKey(analyticsMonth);
+  const label=analyticsMonth.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+  $("#analytics-month-label").textContent=label.charAt(0).toUpperCase()+label.slice(1);
+  const monthTx=data.transactions.filter(t=>(t.date||"").slice(0,7)===key);
+  const income=monthTx.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+  const expense=monthTx.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+  $("#analytics-income").textContent=rubles(income);
+  $("#analytics-expense").textContent=rubles(expense);
+  const net=$("#analytics-net");net.textContent=(income-expense>=0?"+":"−")+rubles(Math.abs(income-expense));net.className=income-expense>=0?"finance-positive":"finance-negative";
+
+  const byCategory={};
+  monthTx.filter(t=>t.type==="expense").forEach(t=>byCategory[t.category]=(byCategory[t.category]||0)+t.amount);
+  const entries=Object.entries(byCategory).sort((a,b)=>b[1]-a[1]);
+  const max=entries[0]?.[1]||1;
+  $("#category-breakdown").replaceChildren(...entries.map(([name,value])=>{
+    const row=document.createElement("div");row.className="category-row";
+    const head=document.createElement("div");head.className="category-row-head";
+    const title=document.createElement("span");title.textContent=name;
+    const amount=document.createElement("b");amount.textContent=rubles(value);
+    head.append(title,amount);
+    const track=document.createElement("div");track.className="category-track";
+    const fill=document.createElement("div");fill.className="category-fill";fill.style.width=`${value/max*100}%`;track.append(fill);
+    const share=document.createElement("small");share.textContent=expense?`${Math.round(value/expense*100)}% расходов`:"";
+    row.append(head,track,share);return row;
+  }));
+  $("#category-empty").hidden=entries.length>0;
+
+  const months=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(analyticsMonth.getFullYear(),analyticsMonth.getMonth()-i,1);
+    const k=monthKey(d);
+    const amount=data.transactions.filter(t=>t.type==="expense"&&(t.date||"").slice(0,7)===k).reduce((s,t)=>s+t.amount,0);
+    months.push({label:d.toLocaleDateString("ru-RU",{month:"short"}).replace(".",""),amount});
+  }
+  const maxExpense=Math.max(1,...months.map(m=>m.amount));
+  $("#monthly-trend").replaceChildren(...months.map(m=>{
+    const col=document.createElement("div");col.className="trend-column";
+    const val=document.createElement("small");val.textContent=m.amount?new Intl.NumberFormat("ru-RU",{notation:"compact",maximumFractionDigits:1}).format(m.amount):"0";
+    const track=document.createElement("div");track.className="trend-track";
+    const bar=document.createElement("div");bar.className="trend-bar";bar.style.height=`${Math.max(3,m.amount/maxExpense*100)}%`;track.append(bar);
+    const month=document.createElement("span");month.textContent=m.label;
+    col.append(val,track,month);return col;
+  }));
+}
 function renderFinance() {
   const month=currentMonthKey();
   const monthTransactions=data.transactions.filter(t=>String(t.date||"").slice(0,7)===month);
@@ -219,7 +268,7 @@ function renderFinance() {
     const name=document.createElement("strong");name.textContent=g.name;
     const pct=document.createElement("b");pct.textContent=`${Math.min(100,Math.round(g.saved/g.target*100))}%`;
     head.append(name,pct);
-    const amounts=document.createElement("div");amounts.className="finance-goal-amounts";amounts.textContent=`${rubles(g.saved)} из ${rubles(g.target)}`;
+    const amounts=document.createElement("div");amounts.className="finance-goal-amounts";amounts.textContent=`${rubles(g.saved)} из ${rubles(g.target)}${g.deadline?" · до "+formatDate(g.deadline):""}`;
     const track=document.createElement("div");track.className="project-progress-track";
     const fill=document.createElement("div");fill.className="project-progress-fill";fill.style.width=`${Math.min(100,g.saved/g.target*100)}%`;track.append(fill);
     const actions=document.createElement("form");actions.className="goal-contribute";
@@ -248,6 +297,7 @@ function renderFinance() {
   }));
   $("#transaction-empty").hidden=txs.length>0;
   $("#transaction-empty").textContent=currentFinanceFilter==="all"?"Операций пока нет. Добавь первую.":"Операций в этой категории пока нет.";
+  renderAnalytics();
 }
 
 function render() {
@@ -330,8 +380,10 @@ $("#budget-form").addEventListener("submit",e=>{
 $("#goal-form").addEventListener("submit",e=>{
   e.preventDefault();const name=$("#goal-name").value.trim(),target=Number($("#goal-target").value);
   if(!name||!Number.isFinite(target)||target<=0)return;
-  data.financeGoals.unshift({id:uid(),name,target,saved:0,createdAt:Date.now()});e.target.reset();save("Финансовая цель создана");
+  data.financeGoals.unshift({id:uid(),name,target,saved:0,deadline:$("#goal-deadline").value,createdAt:Date.now()});e.target.reset();save("Финансовая цель создана");
 });
+$("#finance-month-prev").addEventListener("click",()=>{analyticsMonth=new Date(analyticsMonth.getFullYear(),analyticsMonth.getMonth()-1,1);renderAnalytics();});
+$("#finance-month-next").addEventListener("click",()=>{analyticsMonth=new Date(analyticsMonth.getFullYear(),analyticsMonth.getMonth()+1,1);renderAnalytics();});
 document.querySelectorAll("[data-finance-filter]").forEach(b=>b.addEventListener("click",()=>{
   currentFinanceFilter=b.dataset.financeFilter;
   document.querySelectorAll("[data-finance-filter]").forEach(x=>x.classList.toggle("selected",x===b));

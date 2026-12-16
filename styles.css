@@ -84,3 +84,26 @@ button,input,textarea,select{font:inherit}.app-shell{max-width:680px;margin:0 au
 .transaction-info small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
 .transaction-row> b{font-size:11px;white-space:nowrap}
 @media(max-width:370px){.goal-contribute{flex-wrap:wrap}.goal-contribute input{flex-basis:100%}.finance-total strong{font-size:18px}}
+
+/* Atlas Finance 1.6 analytics */
+.month-switch{display:flex;gap:6px}
+.analytics-month-label{font-size:11px;color:var(--accent);font-weight:800;margin:0 0 12px;text-transform:capitalize}
+.analytics-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.analytics-kpis>div{background:#1d202c;border:1px solid var(--line);border-radius:11px;padding:9px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.analytics-kpis span{font-size:9px;color:var(--muted)}
+.analytics-kpis strong{font-size:12px;overflow-wrap:anywhere}
+.analytics-block{margin-top:17px}
+.category-breakdown{display:flex;flex-direction:column;gap:12px}
+.category-row-head{display:flex;justify-content:space-between;gap:8px;font-size:10px;margin-bottom:5px}
+.category-row-head span{color:var(--text)}
+.category-row-head b{white-space:nowrap}
+.category-row>small{display:block;font-size:8px;color:var(--muted);margin-top:4px}
+.category-track{height:7px;background:#171a25;border-radius:20px;overflow:hidden}
+.category-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#8060d1,#c4adff)}
+.monthly-trend{height:145px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;padding-top:8px}
+.trend-column{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;min-width:0}
+.trend-column small{font-size:8px;color:var(--muted);white-space:nowrap}
+.trend-track{height:100px;width:100%;max-width:27px;background:#1b1e29;border-radius:8px 8px 4px 4px;display:flex;align-items:end;overflow:hidden}
+.trend-bar{width:100%;min-height:3px;background:linear-gradient(180deg,#c4adff,#8060d1);border-radius:7px 7px 3px 3px}
+.trend-column>span{font-size:9px;color:var(--muted);text-transform:capitalize}
+@media(max-width:370px){.analytics-kpis{gap:4px}.analytics-kpis>div{padding:7px}.analytics-kpis strong{font-size:10px}}

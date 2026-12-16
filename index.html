@@ -164,6 +164,30 @@
     <div class="project-progress-track"><div id="budget-progress" class="project-progress-fill"></div></div>
   </section>
   <section class="panel module">
+    <div class="module-head">
+      <div><p class="eyebrow">ANALYTICS</p><h3>Аналитика расходов</h3></div>
+      <div class="month-switch">
+        <button type="button" class="calendar-arrow" id="finance-month-prev" aria-label="Предыдущий месяц">‹</button>
+        <button type="button" class="calendar-arrow" id="finance-month-next" aria-label="Следующий месяц">›</button>
+      </div>
+    </div>
+    <p id="analytics-month-label" class="analytics-month-label"></p>
+    <div class="analytics-kpis">
+      <div><span>Доходы</span><strong id="analytics-income">0 ₽</strong></div>
+      <div><span>Расходы</span><strong id="analytics-expense">0 ₽</strong></div>
+      <div><span>Разница</span><strong id="analytics-net">0 ₽</strong></div>
+    </div>
+    <div class="analytics-block">
+      <div class="module-head"><h3>Расходы по категориям</h3></div>
+      <div id="category-breakdown" class="category-breakdown"></div>
+      <p id="category-empty" class="empty-state">За этот месяц расходов пока нет.</p>
+    </div>
+    <div class="analytics-block">
+      <div class="module-head"><h3>Динамика за 6 месяцев</h3></div>
+      <div id="monthly-trend" class="monthly-trend"></div>
+    </div>
+  </section>
+  <section class="panel module">
     <p class="eyebrow">NEW TRANSACTION</p><h3>Добавить операцию</h3>
     <form id="transaction-form" class="stack-form">
       <div class="form-grid">
@@ -184,7 +208,10 @@
     <div class="module-head"><div><p class="eyebrow">SAVING TARGETS</p><h3>Финансовые цели</h3></div></div>
     <form id="goal-form" class="stack-form goal-form">
       <label>Название цели<input id="goal-name" maxlength="70" placeholder="Например, новый ноутбук" required></label>
-      <label>Нужно накопить, ₽<input id="goal-target" type="number" min="1" step="1" inputmode="numeric" placeholder="100000" required></label>
+      <div class="form-grid">
+        <label>Нужно накопить, ₽<input id="goal-target" type="number" min="1" step="1" inputmode="numeric" placeholder="100000" required></label>
+        <label>Желаемая дата<input id="goal-deadline" type="date"></label>
+      </div>
       <button class="secondary-button full-button" type="submit">Создать цель</button>
     </form>
     <div id="finance-goals" class="finance-goals"></div>
@@ -218,7 +245,7 @@
     </div>
     <p class="tiny-warning">Импорт заменит текущие данные данными из резервной копии. Перед импортом рекомендуется сначала экспортировать текущую версию.</p>
   </section>
-  <p class="settings-version">Atlas OS · версия 1.5</p>
+  <p class="settings-version">Atlas OS · версия 1.6</p>
 </section>
 </main>
 
