@@ -146,6 +146,16 @@ function renderProjectSelect(){
   data.projects.filter(p=>!p.archived).forEach(p=>select.add(new Option(p.name,p.id)));
   if([...select.options].some(o=>o.value===current))select.value=current;
 }
+function refreshEventViews(){
+  // Обновляем календарь независимо от остальных модулей: ошибка рендера
+  // финансов или привычек не должна блокировать интерфейс событий.
+  renderCalendar();
+  const list=$("#event-list");
+  if(list)list.replaceChildren(...[...data.events].sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).map(eventCard));
+  const empty=$("#event-empty"); if(empty)empty.hidden=data.events.length>0;
+  const count=$("#home-event-count"); if(count)count.textContent=String(data.events.length);
+}
+
 function eventCard(e) {
   const card=document.createElement("article");card.className="event-card";
   const top=document.createElement("div");top.className="event-card-top";
@@ -155,11 +165,21 @@ function eventCard(e) {
   const desc=document.createElement("div");desc.className="project-description";desc.textContent=e.description||"";
   main.append(title,date);if(e.description)main.append(desc);
   const del=document.createElement("button");del.className="icon-button";del.textContent="×";del.setAttribute("aria-label","Удалить событие");
-  del.addEventListener("click",()=>{
+  del.addEventListener("click",(ev)=>{
+    ev.preventDefault(); ev.stopPropagation();
     const previous=data.events;
-    data.events=previous.filter(x=>x.id!==e.id);
-    try { persistEvents(); render(); toast("Событие удалено"); }
-    catch(err) { data.events=previous; toast("Не удалось удалить событие. Данные не изменены."); }
+    const next=previous.filter(x=>x.id!==e.id);
+    if(next.length===previous.length)return;
+    data.events=next;
+    try {
+      persistEvents();
+      refreshEventViews();
+      toast("Событие удалено");
+    } catch(err) {
+      data.events=previous;
+      console.error("Atlas OS event delete failed:",err);
+      toast("Не удалось удалить событие. Данные не изменены.");
+    }
   });
   top.append(main,del);card.append(top);return card;
 }
@@ -464,14 +484,16 @@ $("#event-form").addEventListener("submit",e=>{
   data.events=[...previous,event];
   try{
     persistEvents();
-    selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");
-    e.target.reset();e.target.hidden=true;
-    render();toast("Событие сохранено");
   }catch(err){
     data.events=previous;
     console.error("Atlas OS event save failed:",err);
     toast("Не удалось сохранить событие. Проверь свободное место браузера.");
+    return;
   }
+  selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");
+  e.target.reset();e.target.hidden=true;
+  refreshEventViews();
+  toast("Событие сохранено");
 });
 $("#export-data").addEventListener("click",()=>{
   try {
