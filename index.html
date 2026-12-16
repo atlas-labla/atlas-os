@@ -1,101 +1,12 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101116">
-  <meta name="description" content="Atlas OS — личная цифровая система">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
-  <title>Atlas OS</title>
-</head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div>
-        <div class="eyebrow">PERSONAL SYSTEM</div>
-        <h1>Atlas <span>OS</span></h1>
-      </div>
-      <div class="avatar" aria-label="Профиль">A</div>
-    </header>
-
-    <main>
-      <section class="welcome panel">
-        <div class="welcome-copy">
-          <p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p>
-          <h2 id="greeting">Добро пожаловать.</h2>
-          <p class="muted" id="today"></p>
-        </div>
-        <div class="orb" aria-hidden="true"></div>
-      </section>
-
-      <section class="section-head">
-        <div><p class="eyebrow">OVERVIEW</p><h2>Главная</h2></div>
-        <span class="live-dot">СИСТЕМА АКТИВНА</span>
-      </section>
-
-      <section class="stats-grid">
-        <article class="stat-card panel">
-          <span class="stat-icon">✓</span>
-          <span class="stat-label">Задачи на сегодня</span>
-          <strong id="task-count">0</strong>
-          <small id="task-hint">Добавь первую задачу</small>
-        </article>
-        <article class="stat-card panel">
-          <span class="stat-icon">✎</span>
-          <span class="stat-label">Мои заметки</span>
-          <strong id="note-count">0</strong>
-          <small>Личные записи</small>
-        </article>
-      </section>
-
-      <section class="panel module">
-        <div class="module-head">
-          <div><p class="eyebrow">FOCUS</p><h3>Быстрая задача</h3></div>
-          <span class="module-mark">01</span>
-        </div>
-        <form id="task-form" class="entry-row">
-          <input id="task-input" type="text" maxlength="100" placeholder="Что нужно сделать?" autocomplete="off" required>
-          <button class="add-button" type="submit" aria-label="Добавить задачу">+</button>
-        </form>
-        <ul id="task-list" class="task-list"></ul>
-        <p id="empty-tasks" class="empty-state">Пока задач нет. Добавь первую.</p>
-      </section>
-
-      <section class="panel module">
-        <div class="module-head">
-          <div><p class="eyebrow">THOUGHTS</p><h3>Быстрая заметка</h3></div>
-          <span class="module-mark">02</span>
-        </div>
-        <form id="note-form" class="note-form">
-          <textarea id="note-input" rows="3" maxlength="500" placeholder="Запиши мысль, идею или напоминание..."></textarea>
-          <div class="note-actions">
-            <span class="muted">Сохраняется на этом устройстве</span>
-            <button class="primary-button" type="submit">Сохранить</button>
-          </div>
-        </form>
-        <div id="note-list" class="note-list"></div>
-        <p id="empty-notes" class="empty-state">Здесь будут твои заметки.</p>
-      </section>
-
-      <section class="section-head modules-title">
-        <div><p class="eyebrow">YOUR WORKSPACE</p><h2>Модули</h2></div>
-      </section>
-      <section class="module-grid">
-        <article class="module-tile panel"><span>₽</span><b>Финансы</b><small>Скоро</small></article>
-        <article class="module-tile panel"><span>↗</span><b>Тренировки</b><small>Скоро</small></article>
-        <article class="module-tile panel"><span>◇</span><b>Проекты</b><small>Скоро</small></article>
-        <article class="module-tile panel"><span>⌘</span><b>База знаний</b><small>Скоро</small></article>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="Основная навигация">
-      <a class="nav-item active" href="#top"><span>⌂</span><small>Главная</small></a>
-      <a class="nav-item" href="#task-form"><span>✓</span><small>Задачи</small></a>
-      <a class="nav-item" href="#note-form"><span>✎</span><small>Заметки</small></a>
-      <a class="nav-item" href="#modules-title"><span>▦</span><small>Модули</small></a>
-    </nav>
-  </div>
-  <script src="app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101116"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"><title>Atlas OS</title></head><body><div class="app-shell">
+<header class="topbar"><div><p class="eyebrow">PERSONAL SYSTEM</p><h1>Atlas <span>OS</span></h1></div><button id="profile" class="avatar">A</button></header>
+<section class="welcome panel"><div><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h2 id="greeting">Добро пожаловать.</h2><p id="today" class="muted"></p></div><div class="orb"></div></section>
+<main>
+<section class="screen active" id="home"><div class="section-head"><div><p class="eyebrow">OVERVIEW</p><h2>Главная</h2></div><span class="live">● СИСТЕМА АКТИВНА</span></div><div class="stats"><article class="panel stat"><small>Задачи выполнены</small><strong id="task-count">0/0</strong><small id="task-hint">Начни с небольшой цели</small></article><article class="panel stat"><small>Мои заметки</small><strong id="note-count">0</strong><small>Личные записи</small></article></div>
+<section class="panel module"><div class="module-head"><div><p class="eyebrow">FOCUS</p><h3>Быстрая задача</h3></div><b>01</b></div><form id="quick-task" class="entry"><input id="quick-task-text" placeholder="Что нужно сделать?" maxlength="120" required><button>+</button></form><ul id="home-tasks" class="task-list"></ul><p id="home-task-empty" class="empty">Пока задач нет.</p><button class="link-button" data-go="tasks">Все задачи →</button></section>
+<section class="panel module"><div class="module-head"><div><p class="eyebrow">THOUGHTS</p><h3>Быстрая заметка</h3></div><b>02</b></div><form id="quick-note"><textarea id="quick-note-text" placeholder="Запиши мысль, идею или напоминание..." rows="3" maxlength="4000"></textarea><button class="primary">Сохранить</button></form><div id="home-notes"></div><p id="home-note-empty" class="empty">Здесь будут твои заметки.</p><button class="link-button" data-go="notes">Все заметки →</button></section>
+<div class="section-head"><h2>Модули</h2></div><div class="tiles"><article class="panel">₽<b>Финансы</b><small>Скоро</small></article><article class="panel">↗<b>Тренировки</b><small>Скоро</small></article><article class="panel">◇<b>Проекты</b><small>Скоро</small></article><article class="panel">⌘<b>База знаний</b><small>Скоро</small></article></div></section>
+<section class="screen" id="tasks"><div class="section-head"><div><p class="eyebrow">ACTION CENTER</p><h2>Мои задачи</h2></div></div><section class="panel module"><form id="task-form" class="form"><label>Новая задача<input id="task-text" maxlength="120" placeholder="Например, закончить проект" required></label><div class="two"><label>Приоритет<select id="priority"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select></label><label>Категория<select id="category"><option>Личное</option><option>Работа</option><option>Обучение</option><option>Здоровье</option><option>Покупки</option></select></label></div><label>Срок выполнения<input type="date" id="due"></label><button class="primary">Добавить задачу</button></form></section><div class="filters"><button class="chosen" data-filter="all">Все</button><button data-filter="active">Активные</button><button data-filter="done">Выполненные</button></div><div id="task-cards"></div><p id="task-empty" class="empty">Задач пока нет.</p></section>
+<section class="screen" id="notes"><div class="section-head"><div><p class="eyebrow">PERSONAL ARCHIVE</p><h2>Мои заметки</h2></div></div><section class="panel module"><form id="note-form" class="form"><label id="note-label">Новая заметка<textarea id="note-text" rows="4" maxlength="4000" placeholder="Твоя мысль, идея или план..."></textarea></label><div class="actions"><button type="button" id="cancel-edit" class="secondary" hidden>Отмена</button><button id="note-save" class="primary">Сохранить</button></div></form></section><input id="search" class="search" type="search" placeholder="Поиск по заметкам..."><div id="note-cards"></div><p id="note-empty" class="empty">Заметок пока нет.</p></section>
+<section class="screen" id="settings"><div class="section-head"><div><p class="eyebrow">PREFERENCES</p><h2>Настройки</h2></div></div><section class="panel module form"><label>Как к тебе обращаться<input id="user-name" maxlength="30" placeholder="Твоё имя"></label><button id="save-settings" class="primary">Сохранить настройки</button></section><section class="panel module"><p class="eyebrow">DATA</p><h3>Резервная копия</h3><p class="muted">Экспортируй задачи и заметки в JSON-файл, чтобы сохранить их отдельно.</p><button id="export" class="secondary">Экспортировать данные</button></section><p class="version">Atlas OS · версия 1.1</p></section>
+</main><nav class="bottom-nav"><button class="active" data-screen="home"><span>⌂</span><small>Главная</small></button><button data-screen="tasks"><span>✓</span><small>Задачи</small></button><button data-screen="notes"><span>✎</span><small>Заметки</small></button><button data-screen="settings"><span>⚙</span><small>Настройки</small></button></nav><div id="toast" class="toast"></div></div><script src="app.js"></script></body></html>
