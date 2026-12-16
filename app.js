@@ -586,3 +586,39 @@ window.addEventListener("online",updateConnectionStatus);
 window.addEventListener("offline",updateConnectionStatus);
 updateConnectionStatus();
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.log("SW:",err)));
+
+
+// Atlas OS 4.0 — universal command palette and cross-module search.
+(()=>{
+  const modal=document.querySelector('#atlas-command'), search=document.querySelector('#atlas-global-search'), results=document.querySelector('#atlas-search-results');
+  if(!modal||!search||!results)return;
+  const close=()=>{modal.hidden=true;search.value='';results.innerHTML='<p class="muted">Начни вводить запрос или выбери действие.</p>';};
+  const open=()=>{modal.hidden=false;setTimeout(()=>search.focus(),40);};
+  document.querySelector('#global-add-button')?.addEventListener('click',open);
+  modal.querySelectorAll('[data-command-close]').forEach(b=>b.addEventListener('click',close));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();}});
+  const go=(screen,selector)=>{close();showScreen(screen);if(selector)setTimeout(()=>document.querySelector(selector)?.focus(),180);};
+  modal.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',()=>{
+    const target={task:['tasks','#task-input'],event:['calendar','#show-event-form'],note:['notes','#note-input'],project:['projects','#project-name'],transaction:['finance','#transaction-amount'],habit:['habits','#habit-name']}[b.dataset.quick];
+    if(!target)return;go(target[0],target[1]);if(b.dataset.quick==='event')setTimeout(()=>document.querySelector('#show-event-form')?.click(),80);
+  }));
+  function addResult(type,title,detail,screen,selector){
+    const b=document.createElement('button');b.type='button';b.className='atlas-search-result';
+    const strong=document.createElement('strong');strong.textContent=title;
+    const small=document.createElement('small');small.textContent=detail;
+    const tag=document.createElement('span');tag.textContent=type;
+    b.append(strong,small,tag);b.addEventListener('click',()=>go(screen,selector));results.append(b);
+  }
+  search.addEventListener('input',()=>{
+    const q=search.value.trim().toLocaleLowerCase('ru-RU');results.replaceChildren();
+    if(!q){const hint=document.createElement('p');hint.className='muted';hint.textContent='Начни вводить запрос или выбери действие.';results.append(hint);return;}
+    let count=0;const limit=35;
+    data.tasks.forEach(t=>{if(count<limit&&String(t.text).toLocaleLowerCase('ru-RU').includes(q)){addResult('ЗАДАЧА',t.text,`${t.done?'Выполнена':'Активна'} · ${t.category||'Без категории'}`,'tasks','#task-input');count++;}});
+    data.notes.forEach(n=>{if(count<limit&&String(n.text).toLocaleLowerCase('ru-RU').includes(q)){addResult('ЗАМЕТКА',n.text.slice(0,100),new Date(n.createdAt||Date.now()).toLocaleDateString('ru-RU'),'notes','#note-search');count++;}});
+    data.projects.forEach(x=>{if(count<limit&&`${x.name} ${x.description||''}`.toLocaleLowerCase('ru-RU').includes(q)){addResult('ПРОЕКТ',x.name,x.archived?'В архиве':'В работе','projects','#project-name');count++;}});
+    data.events.forEach(x=>{if(count<limit&&`${x.title} ${x.description||''}`.toLocaleLowerCase('ru-RU').includes(q)){addResult('СОБЫТИЕ',x.title,`${x.date||''} ${x.time||''}`,'calendar','#event-title');count++;}});
+    data.transactions.forEach(x=>{if(count<limit&&`${x.category} ${x.note||''} ${x.amount}`.toLocaleLowerCase('ru-RU').includes(q)){addResult('ФИНАНСЫ',`${x.type==='income'?'+':'−'}${x.amount} ₽ · ${x.category}`,`${x.date||''} ${x.note||''}`,'finance','#transaction-amount');count++;}});
+    data.habits.forEach(x=>{if(count<limit&&String(x.name).toLocaleLowerCase('ru-RU').includes(q)){addResult('ПРИВЫЧКА',x.name,'Отслеживание привычки','habits','#habit-name');count++;}});
+    if(!count){const empty=document.createElement('p');empty.className='muted';empty.textContent='Ничего не найдено. Попробуй другой запрос.';results.append(empty);}
+  });
+})();

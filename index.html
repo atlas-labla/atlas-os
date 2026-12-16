@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
-<title>Atlas OS</title>
+<title>Atlas OS 4.0</title>
 <style>
 .dashboard-kpis{margin:14px 0 18px}
 .dashboard-summary{display:grid;gap:9px}
@@ -330,11 +330,25 @@
     </div>
     <p class="tiny-warning">Восстановление заменит текущие данные во всех разделах. Перед импортом обязательно создай свежую резервную копию.</p>
   </section>
-  <p class="settings-version">Atlas OS · версия 3.7</p>
+  <p class="settings-version">Atlas OS · версия 4.0</p>
 </section>
 </main>
 
 
+<div class="atlas-command" id="atlas-command" hidden>
+  <div class="atlas-command-backdrop" data-command-close></div>
+  <section class="atlas-command-sheet" role="dialog" aria-modal="true" aria-labelledby="atlas-command-title">
+    <div class="atlas-command-head"><div><p class="eyebrow">ATLAS COMMAND</p><h2 id="atlas-command-title">Быстрый доступ</h2></div><button type="button" class="icon-button" data-command-close aria-label="Закрыть">×</button></div>
+    <label class="atlas-global-search"><span>⌕</span><input id="atlas-global-search" type="search" placeholder="Найти задачу, заметку, проект, событие…" autocomplete="off"></label>
+    <div id="atlas-search-results" class="atlas-search-results" aria-live="polite"><p class="muted">Начни вводить запрос или выбери действие.</p></div>
+    <div class="atlas-quick-actions"><p class="eyebrow">СОЗДАТЬ</p>
+      <button type="button" data-quick="task">✓ <span>Задачу</span></button><button type="button" data-quick="event">▦ <span>Событие</span></button>
+      <button type="button" data-quick="note">✎ <span>Заметку</span></button><button type="button" data-quick="project">◇ <span>Проект</span></button>
+      <button type="button" data-quick="transaction">₽ <span>Операцию</span></button><button type="button" data-quick="habit">↗ <span>Привычку</span></button>
+    </div>
+  </section>
+</div>
+<button type="button" class="global-add-button" id="global-add-button" aria-label="Быстрое создание и поиск">＋</button>
 <nav class="bottom-nav" aria-label="Основные разделы">
   <button class="nav-item active" data-bottom-screen="home"><span>⌂</span><small>Главная</small></button>
   <button class="nav-item" data-bottom-screen="tasks"><span>▤</span><small>Работа</small></button>
