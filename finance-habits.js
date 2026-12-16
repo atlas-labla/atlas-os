@@ -4,6 +4,7 @@
   const FINANCE_KEY = "atlas-os-finance-v2";
   const HABITS_KEY = "atlas-os-habits-v2";
   const LEGACY_KEY = "atlas-os-v1";
+  const FINANCE_UNDO_KEY = "atlas-os-finance-undo-v1";
   const $ = (id) => document.getElementById(id);
   const today = () => {
     const d = new Date();
@@ -57,6 +58,8 @@
 
   let finance = read(FINANCE_KEY, {transactions:[], goals:[], budget:0});
   let habitsData = read(HABITS_KEY, {habits:[]});
+  let financeUndo = read(FINANCE_UNDO_KEY, []);
+  if (!Array.isArray(financeUndo)) financeUndo = [];
   if (!finance || !Array.isArray(finance.transactions) || !Array.isArray(finance.goals)) finance = {transactions:[],goals:[],budget:0};
   if (!habitsData || !Array.isArray(habitsData.habits)) habitsData = {habits:[]};
   let filter = "all";
@@ -97,7 +100,50 @@
   const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
   const formatDate = (v) => v ? new Date(v+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}) : "Без даты";
 
+  function deleteTransaction(transaction) {
+    const current = read(FINANCE_KEY, {transactions:[], goals:[], budget:0});
+    const index = Array.isArray(current.transactions) ? current.transactions.findIndex(x => String(x.id) === String(transaction.id)) : -1;
+    if (index < 0) { notify("Операция уже отсутствует. Обнови список."); return; }
+    const removed = current.transactions[index];
+    const nextUndo = [...financeUndo, {transaction: removed, index, deletedAt: Date.now()}].slice(-20);
+    if (!write(FINANCE_UNDO_KEY, nextUndo)) return;
+    financeUndo = nextUndo;
+    finance = current;
+    const ok = mutateFinance(d => {
+      const at = d.transactions.findIndex(x => String(x.id) === String(removed.id));
+      if (at >= 0) d.transactions.splice(at, 1);
+    }, "Операция удалена. Её можно отменить");
+    if (!ok) { financeUndo = financeUndo.slice(0, -1); write(FINANCE_UNDO_KEY, financeUndo); }
+    renderFinance();
+  }
+
+  function undoLastTransactionDelete() {
+    financeUndo = read(FINANCE_UNDO_KEY, []);
+    if (!Array.isArray(financeUndo) || !financeUndo.length) { notify("Нет удалённых операций для восстановления"); renderFinance(); return; }
+    const entry = financeUndo[financeUndo.length - 1];
+    const current = read(FINANCE_KEY, {transactions:[], goals:[], budget:0});
+    if (!Array.isArray(current.transactions)) current.transactions = [];
+    if (current.transactions.some(x => String(x.id) === String(entry.transaction.id))) {
+      financeUndo = financeUndo.slice(0, -1); write(FINANCE_UNDO_KEY, financeUndo); renderFinance(); notify("Эта операция уже восстановлена"); return;
+    }
+    const index = Math.max(0, Math.min(Number(entry.index) || 0, current.transactions.length));
+    current.transactions.splice(index, 0, entry.transaction);
+    if (!write(FINANCE_KEY, current)) return;
+    finance = current;
+    financeUndo = financeUndo.slice(0, -1);
+    write(FINANCE_UNDO_KEY, financeUndo);
+    renderFinance();
+    notify("Удаление отменено. Операция восстановлена");
+  }
+
   function renderFinance() {
+    const undoButton = $("undo-transaction-delete");
+    if (undoButton) {
+      const lastUndo = financeUndo[financeUndo.length - 1];
+      undoButton.hidden = !lastUndo;
+      undoButton.disabled = !lastUndo;
+      undoButton.textContent = lastUndo ? `↶ Отменить удаление: ${lastUndo.transaction.category} · ${money(lastUndo.transaction.amount)}` : "↶ Отменить удаление";
+    }
     const month = monthKey(new Date());
     const monthTx = finance.transactions.filter(t => String(t.date||"").slice(0,7) === month);
     const income = monthTx.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
@@ -141,7 +187,7 @@
       info.append(title,sub);
       const amount=document.createElement("b");amount.className=t.type==="income"?"finance-positive":"finance-negative";amount.textContent=`${t.type==="income"?"+":"−"}${money(t.amount)}`;
       const del=document.createElement("button");del.type="button";del.className="delete-button";del.textContent="×";
-      del.addEventListener("click",()=>mutateFinance(d=>{d.transactions=d.transactions.filter(x=>x.id!==t.id);},"Операция удалена"));
+      del.addEventListener("click",()=>deleteTransaction(t));
       row.append(info,amount,del);return row;
     }));
     if ($("transaction-empty")) { $("transaction-empty").hidden=txs.length>0; $("transaction-empty").textContent="Операций пока нет. Добавь первую."; }
@@ -219,6 +265,20 @@
     if(!write(HABITS_KEY,habitsData)){habitsData.habits.shift();return;}
     e.currentTarget.reset();$("habit-target").value="7";renderHabits();notify("Привычка создана");
   });
+  $("undo-transaction-delete")?.addEventListener("click", undoLastTransactionDelete);
+  window.addEventListener("storage", event => {
+    if (event.key === FINANCE_KEY) {
+      const fresh = read(FINANCE_KEY, {transactions:[], goals:[], budget:0});
+      if (fresh && Array.isArray(fresh.transactions) && Array.isArray(fresh.goals)) finance = fresh;
+      renderFinance();
+    }
+    if (event.key === FINANCE_UNDO_KEY) {
+      financeUndo = read(FINANCE_UNDO_KEY, []);
+      if (!Array.isArray(financeUndo)) financeUndo = [];
+      renderFinance();
+    }
+  });
+
   document.querySelectorAll("[data-finance-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.financeFilter;document.querySelectorAll("[data-finance-filter]").forEach(x=>x.classList.toggle("selected",x===b));renderFinance();}));
   $("finance-month-prev")?.addEventListener("click",()=>{monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()-1,1);renderFinance();});
   $("finance-month-next")?.addEventListener("click",()=>{monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+1,1);renderFinance();});

@@ -578,3 +578,6 @@ body{
 .atlas-search-results{display:grid;gap:7px;max-height:32vh;overflow:auto;margin:12px 0}.atlas-search-result{display:grid;grid-template-columns:1fr auto;gap:3px 10px;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);color:inherit}.atlas-search-result strong{font-size:12px;overflow-wrap:anywhere}.atlas-search-result small{grid-column:1;color:var(--muted);font-size:10px}.atlas-search-result>span{grid-column:2;grid-row:1/3;align-self:center;color:var(--muted);font-size:9px;letter-spacing:.6px}
 .atlas-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.atlas-quick-actions>.eyebrow{grid-column:1/-1;margin:5px 0 1px}.atlas-quick-actions button{display:flex;align-items:center;gap:8px;min-height:48px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);color:inherit;font-size:17px}.atlas-quick-actions button span{font-size:11px}
 @media(min-width:700px){.global-add-button{bottom:28px}.atlas-command{align-items:center}.atlas-command-sheet{border-radius:24px}}
+
+.undo-transaction-button{width:100%;margin:10px 0 12px;text-align:center;border:1px solid var(--accent);}
+.undo-transaction-button[hidden]{display:none!important}
