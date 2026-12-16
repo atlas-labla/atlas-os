@@ -122,3 +122,15 @@ button,input,textarea,select{font:inherit}.app-shell{max-width:680px;margin:0 au
 .habit-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:11px}.habit-day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;background:#1d202c;border:1px solid transparent;border-radius:8px}.habit-day span{font-size:12px;color:#7e8495}.habit-day small{font-size:8px;color:var(--muted)}.habit-day.done span{color:#a8e6c1}.habit-day.current{border-color:#9278d6}
 .bottom-nav{overflow-x:auto;justify-content:flex-start}.nav-item{flex:0 0 12.5%;min-width:0}.nav-item small{white-space:nowrap}
 @media(max-width:370px){.nav-item{flex-basis:12.5%}.nav-item small{font-size:7px}.habit-overview{gap:4px}.habit-overview>div{padding:7px}.habit-overview b{font-size:12px}}
+
+
+/* Atlas OS 2.0 — top navigation and grouped workspace */
+.app-shell{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.top-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:14px 0 8px;padding:6px;background:#20232ef5;border:1px solid #424758;border-radius:15px;position:sticky;top:env(safe-area-inset-top);z-index:4;backdrop-filter:blur(18px)}
+.top-nav-item{min-width:0;min-height:47px;padding:6px 2px;border:0;border-radius:11px;background:transparent;color:#a0a5b4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-weight:700;white-space:nowrap}
+.top-nav-item span{font-size:16px;line-height:1}
+.top-nav-item.active{background:#40345c;color:#e5d9ff;box-shadow:inset 0 0 0 1px #8069b9}
+.work-tabs{display:flex;gap:7px;padding:4px;margin:0 0 12px;background:#1d202b;border:1px solid var(--line);border-radius:13px}
+.work-tab{flex:1;min-width:0;padding:10px 5px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:11px;font-weight:700}
+.work-tab.active{background:#40345c;color:#f0eaff;box-shadow:inset 0 0 0 1px #8069b9}
+@media(max-width:370px){.top-nav{gap:3px;padding:4px}.top-nav-item{font-size:8px;min-height:44px}.top-nav-item span{font-size:15px}.work-tab{font-size:10px;padding:9px 3px}}

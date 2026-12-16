@@ -380,7 +380,12 @@ function render() {
 }
 function showScreen(name) {
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===`screen-${name}`));
-  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.screen===name));
+  const workScreens=["tasks","projects","notes"];
+  const isWork=workScreens.includes(name);
+  document.querySelectorAll(".top-nav-item").forEach(b=>b.classList.toggle("active",b.dataset.topScreen===(isWork?"tasks":name)));
+  const workTabs=document.querySelector("#work-tabs");
+  workTabs.hidden=!isWork;
+  document.querySelectorAll(".work-tab").forEach(b=>b.classList.toggle("active",b.dataset.workScreen===name));
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function resetNote(){editingNoteId=null;$("#note-input").value="";$("#note-editor-label").firstChild.textContent="Новая заметка";$("#note-submit").textContent="Сохранить";$("#cancel-note-edit").hidden=true;}
@@ -393,7 +398,8 @@ $("#cancel-note-edit").addEventListener("click",resetNote);
 $("#note-search").addEventListener("input",render);
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{currentFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("selected",x===b));render();}));
 document.querySelectorAll("[data-project-filter]").forEach(b=>b.addEventListener("click",()=>{currentProjectFilter=b.dataset.projectFilter;document.querySelectorAll("[data-project-filter]").forEach(x=>x.classList.toggle("selected",x===b));render();}));
-document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.screen)));
+document.querySelectorAll(".top-nav-item").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.topScreen)));
+document.querySelectorAll(".work-tab").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.workScreen)));
 $("#calendar-prev").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar();});
 $("#calendar-next").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar();});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.go)));

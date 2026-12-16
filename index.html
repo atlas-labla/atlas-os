@@ -35,6 +35,19 @@
   <div class="orb" aria-hidden="true"></div>
 </section>
 
+<nav class="top-nav" aria-label="Основная навигация">
+  <button class="top-nav-item active" data-top-screen="home"><span>⌂</span>Главная</button>
+  <button class="top-nav-item" data-top-screen="tasks"><span>▤</span>Работа</button>
+  <button class="top-nav-item" data-top-screen="calendar"><span>▦</span>Календарь</button>
+  <button class="top-nav-item" data-top-screen="finance"><span>₽</span>Финансы</button>
+  <button class="top-nav-item" data-top-screen="habits"><span>◷</span>Ритм</button>
+</nav>
+<nav class="work-tabs" id="work-tabs" aria-label="Разделы работы" hidden>
+  <button class="work-tab active" data-work-screen="tasks">Задачи</button>
+  <button class="work-tab" data-work-screen="projects">Проекты</button>
+  <button class="work-tab" data-work-screen="notes">Заметки</button>
+</nav>
+
 <section class="screen active" id="screen-home">
   <div class="section-head"><div><p class="eyebrow">OVERVIEW</p><h2>Главная</h2></div><span class="live-dot">СИСТЕМА АКТИВНА</span></div>
   <section class="stats-grid">
@@ -299,20 +312,11 @@
     </div>
     <p class="tiny-warning">Импорт заменит текущие данные данными из резервной копии. Перед импортом рекомендуется сначала экспортировать текущую версию.</p>
   </section>
-  <p class="settings-version">Atlas OS · версия 1.9</p>
+  <p class="settings-version">Atlas OS · версия 2.0</p>
 </section>
 </main>
 
-<nav class="bottom-nav" aria-label="Основная навигация">
-  <button class="nav-item active" data-screen="home"><span>⌂</span><small>Главная</small></button>
-  <button class="nav-item" data-screen="tasks"><span>✓</span><small>Задачи</small></button>
-  <button class="nav-item" data-screen="notes"><span>✎</span><small>Заметки</small></button>
-  <button class="nav-item" data-screen="projects"><span>◇</span><small>Проекты</small></button>
-  <button class="nav-item" data-screen="calendar"><span>▦</span><small>Календарь</small></button>
-  <button class="nav-item" data-screen="finance"><span>₽</span><small>Финансы</small></button>
-  <button class="nav-item" data-screen="habits"><span>◷</span><small>Ритм</small></button>
-  <button class="nav-item" data-screen="settings"><span>⚙</span><small>Ещё</small></button>
-</nav>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
 <script src="app.js"></script>
