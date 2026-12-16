@@ -571,4 +571,16 @@ $("#import-data-input").addEventListener("change",async e=>{
 });
 const now=new Date();$("#today").textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 $("#user-name").value=data.settings.name;updateGreeting();updateProfileVisuals();restoreProfilePhoto();renderProjectSelect();render();
+function updateConnectionStatus(){
+  const el=$("#connection-status");
+  if(!el)return;
+  const online=navigator.onLine;
+  el.textContent=online?"ОНЛАЙН":"ОФЛАЙН";
+  el.classList.toggle("online",online);
+  el.classList.toggle("offline",!online);
+  el.setAttribute("aria-label",online?"Есть подключение к интернету":"Нет подключения к интернету. Приложение работает локально");
+}
+window.addEventListener("online",updateConnectionStatus);
+window.addEventListener("offline",updateConnectionStatus);
+updateConnectionStatus();
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.log("SW:",err)));

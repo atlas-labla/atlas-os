@@ -519,3 +519,8 @@ body{
 .profile-photo-actions{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .profile-upload-button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0}
 .profile-photo-actions .text-button{padding:4px 0}
+
+/* Offline status indicator */
+.connection-status{display:inline-flex;align-items:center;margin-left:8px;padding:3px 7px;border:1px solid var(--line);border-radius:999px;font-size:8px;letter-spacing:.7px;font-weight:800;vertical-align:middle;color:var(--muted)}
+.connection-status.online{color:#b8d7c1;border-color:#718c78}
+.connection-status.offline{color:#e0b98d;border-color:#a88762}
