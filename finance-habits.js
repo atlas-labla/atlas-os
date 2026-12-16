@@ -105,9 +105,9 @@
       const input=document.createElement("input"); input.type="number"; input.min="1"; input.step="1"; input.placeholder="Внести, ₽"; input.required=true;
       const add=document.createElement("button"); add.type="submit"; add.className="secondary-button"; add.textContent="Пополнить";
       const del=document.createElement("button"); del.type="button"; del.className="delete-button"; del.textContent="Удалить";
-      del.addEventListener("click",()=>{finance.goals=finance.goals.filter(x=>x.id!==g.id);saveFinance("Цель удалена");});
+      del.addEventListener("click",()=>mutateFinance(d=>{d.goals=d.goals.filter(x=>x.id!==g.id);},"Цель удалена"));
       form.append(input,add,del);
-      form.addEventListener("submit",e=>{e.preventDefault();const amount=Number(input.value);if(!Number.isFinite(amount)||amount<=0){notify("Введи сумму больше нуля");return;}g.saved+=amount;saveFinance("Накопления обновлены");});
+      form.addEventListener("submit",e=>{e.preventDefault();const amount=Number(input.value);if(!Number.isFinite(amount)||amount<=0){notify("Введи сумму больше нуля");return;}const ok=mutateFinance(d=>{const target=d.goals.find(x=>x.id===g.id);if(target)target.saved+=amount;},"Накопления обновлены");if(ok)input.value="";});
       card.append(head,amounts,track,form); return card;
     }));
     if ($("finance-goals-empty")) $("finance-goals-empty").hidden=finance.goals.length>0;
@@ -121,7 +121,7 @@
       info.append(title,sub);
       const amount=document.createElement("b");amount.className=t.type==="income"?"finance-positive":"finance-negative";amount.textContent=`${t.type==="income"?"+":"−"}${money(t.amount)}`;
       const del=document.createElement("button");del.type="button";del.className="delete-button";del.textContent="×";
-      del.addEventListener("click",()=>{finance.transactions=finance.transactions.filter(x=>x.id!==t.id);saveFinance("Операция удалена");});
+      del.addEventListener("click",()=>mutateFinance(d=>{d.transactions=d.transactions.filter(x=>x.id!==t.id);},"Операция удалена"));
       row.append(info,amount,del);return row;
     }));
     if ($("transaction-empty")) { $("transaction-empty").hidden=txs.length>0; $("transaction-empty").textContent="Операций пока нет. Добавь первую."; }

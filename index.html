@@ -180,6 +180,7 @@
     <article class="panel finance-total"><span>Общий баланс</span><strong id="finance-balance">0 ₽</strong><small>Доходы минус расходы</small></article>
     <article class="panel finance-total"><span>Доходы за месяц</span><strong id="finance-income" class="finance-positive">0 ₽</strong><small id="finance-month-label">Текущий месяц</small></article>
     <article class="panel finance-total"><span>Расходы за месяц</span><strong id="finance-expense" class="finance-negative">0 ₽</strong><small>По всем категориям</small></article>
+    <article class="panel finance-total"><span>Остаток месяца</span><strong id="finance-month-net">0 ₽</strong><small>Доходы минус расходы</small></article>
   </div>
   <section class="panel module">
     <p class="eyebrow">MONTHLY BUDGET</p><h3>Бюджет на месяц</h3>
@@ -189,6 +190,42 @@
     </form>
     <div class="budget-progress-head"><span id="budget-spent-label">Потрачено: 0 ₽</span><b id="budget-remaining">Лимит не задан</b></div>
     <div class="project-progress-track"><div id="budget-progress" class="project-progress-fill"></div></div>
+  </section>
+  <section class="panel module">
+    <div class="module-head"><div><p class="eyebrow">CATEGORY LIMITS</p><h3>Лимиты по категориям</h3></div></div>
+    <form id="category-budget-form" class="form-grid category-budget-form">
+      <label>Категория<input id="category-budget-name" maxlength="40" list="finance-category-options" placeholder="Например, Продукты" required></label>
+      <label>Лимит, ₽<input id="category-budget-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="15000" required></label>
+      <button class="secondary-button full-button" type="submit">Сохранить лимит</button>
+    </form>
+    <datalist id="finance-category-options"><option>Продукты</option><option>Транспорт</option><option>Жильё</option><option>Здоровье</option><option>Развлечения</option><option>Покупки</option><option>Образование</option><option>Другое</option></datalist>
+    <div id="category-budget-list" class="category-budget-list"></div>
+    <p id="category-budget-empty" class="empty-state">Лимиты по категориям пока не заданы.</p>
+  </section>
+  <section class="panel module">
+    <div class="module-head"><div><p class="eyebrow">CASH FLOW</p><h3>Прогноз до конца месяца</h3></div></div>
+    <div class="forecast-grid">
+      <div><span>Средние расходы в день</span><strong id="finance-daily-average">0 ₽</strong></div>
+      <div><span>Ожидаемый остаток</span><strong id="finance-forecast-net">0 ₽</strong></div>
+    </div>
+    <p class="muted-note" id="finance-forecast-note">Прогноз рассчитывается по операциям текущего месяца.</p>
+  </section>
+  <section class="panel module">
+    <div class="module-head"><div><p class="eyebrow">RECURRING PAYMENTS</p><h3>Регулярные платежи</h3></div></div>
+    <form id="recurring-form" class="stack-form">
+      <label>Название платежа<input id="recurring-name" maxlength="60" placeholder="Например, интернет" required></label>
+      <div class="form-grid">
+        <label>Сумма, ₽<input id="recurring-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="1000" required></label>
+        <label>Следующая дата<input id="recurring-date" type="date" required></label>
+      </div>
+      <div class="form-grid">
+        <label>Категория<input id="recurring-category" maxlength="40" placeholder="Жильё"></label>
+        <label>Повторение<select id="recurring-cycle"><option value="monthly">Ежемесячно</option><option value="weekly">Еженедельно</option><option value="yearly">Ежегодно</option></select></label>
+      </div>
+      <button class="secondary-button full-button" type="submit">Добавить платёж</button>
+    </form>
+    <div id="recurring-list" class="recurring-list"></div>
+    <p id="recurring-empty" class="empty-state">Регулярных платежей пока нет.</p>
   </section>
   <section class="panel module">
     <div class="module-head">
@@ -246,6 +283,7 @@
   </section>
   <section class="module">
     <div class="module-head"><div><p class="eyebrow">HISTORY</p><h3>История операций</h3></div></div>
+    <label class="transaction-search-label">Поиск по операциям<input id="transaction-search" type="search" placeholder="Категория или комментарий"></label>
     <div class="finance-filter-row">
       <button class="filter-chip selected" data-finance-filter="all">Все</button>
       <button class="filter-chip" data-finance-filter="income">Доходы</button>

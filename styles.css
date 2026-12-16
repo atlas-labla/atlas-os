@@ -543,3 +543,28 @@ body{
 #screen-calendar #calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 #screen-calendar .calendar-day { min-height: 61px; }
 #screen-calendar .calendar-blank { visibility: hidden; }
+
+
+/* Atlas Finance 3.9 — balanced finance workspace */
+.finance-summary-grid{gap:10px}
+.finance-total{background:linear-gradient(145deg,rgba(212,182,139,.055),rgba(48,42,36,.96));border-color:#51473d}
+.finance-total:first-child strong{font-size:25px}
+.category-budget-form{align-items:end;margin:10px 0 14px}
+.category-budget-form .full-button{grid-column:1/-1}
+.category-budget-list,.recurring-list{display:flex;flex-direction:column;gap:9px}
+.category-budget-item{padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(212,182,139,.035)}
+.category-budget-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px}
+.category-budget-head span,.category-budget-foot{font-size:10px;color:var(--muted)}
+.category-budget-foot{margin-top:6px}
+.category-budget-item .delete-button{margin-top:6px}
+.forecast-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.forecast-grid>div{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(212,182,139,.04);min-width:0}
+.forecast-grid span{font-size:10px;color:var(--muted)}
+.forecast-grid strong{font-size:17px;overflow-wrap:anywhere}
+.muted-note{font-size:10px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+.recurring-item{display:flex;align-items:center;gap:8px;padding:11px;border:1px solid var(--line);border-radius:13px;background:rgba(212,182,139,.035)}
+.recurring-item .secondary-button{padding:8px 9px;font-size:10px;white-space:nowrap}
+.recurring-item .delete-button{font-size:17px}
+.transaction-search-label{display:block;margin:10px 0;font-size:10px;color:var(--muted)}
+.transaction-search-label input{margin-top:6px}
+@media(max-width:390px){.recurring-item{flex-wrap:wrap}.recurring-item .transaction-info{flex-basis:calc(100% - 20px)}.recurring-item .secondary-button{margin-left:auto}}
