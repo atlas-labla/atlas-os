@@ -30,11 +30,6 @@
 </header>
 
 <main>
-<section class="welcome panel">
-  <div class="welcome-copy"><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h2 id="greeting">Добро пожаловать.</h2><p class="muted" id="today"></p></div>
-  <div class="orb" id="welcome-orb" aria-hidden="true"><img id="welcome-avatar-image" alt="" hidden></div>
-</section>
-
 <nav class="work-tabs" id="work-tabs" aria-label="Разделы работы" hidden>
   <button class="work-tab active" data-work-screen="tasks">Задачи</button>
   <button class="work-tab" data-work-screen="projects">Проекты</button>
@@ -42,6 +37,11 @@
 </nav>
 
 <section class="screen active" id="screen-home">
+<section class="welcome panel">
+  <div class="welcome-copy"><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h2 id="greeting">Добро пожаловать.</h2><p class="muted" id="today"></p></div>
+  <div class="orb" id="welcome-orb" aria-hidden="true"><img id="welcome-avatar-image" alt="" hidden></div>
+</section>
+
   <div class="section-head"><div><p class="eyebrow">OVERVIEW</p><h2>Главная</h2></div><span class="live-dot">СИСТЕМА АКТИВНА</span></div>
   <section class="stats-grid">
     <button type="button" class="stat-card panel dashboard-link" data-go="tasks"><span class="stat-icon">✓</span><span class="stat-label">Задачи выполнены</span><strong id="home-task-count">0/0</strong><small id="home-task-hint">Начни с небольшой цели</small></button>
