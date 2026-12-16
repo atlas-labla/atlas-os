@@ -31,7 +31,9 @@
   };
   const write = (key, value) => {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      const payload = JSON.stringify(value);
+      localStorage.setItem(key, payload);
+      if (localStorage.getItem(key) !== payload) throw new Error("Storage verification failed");
       return true;
     } catch (err) {
       console.error("Atlas module write error:", key, err);

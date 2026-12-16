@@ -39,18 +39,9 @@ function toast(msg) {
   const el=$("#toast"); el.textContent=msg; el.classList.add("show");
   clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2200);
 }
-function persistEvents() {
-  const payload=JSON.stringify(data.events);
-  localStorage.setItem(EVENTS_STORAGE_KEY,payload);
-  const check=JSON.parse(localStorage.getItem(EVENTS_STORAGE_KEY)||"null");
-  if(!Array.isArray(check)||check.length!==data.events.length) throw new Error("Event storage verification failed");
-}
-function save(msg) {
-  // Calendar events are stored separately so a large general workspace cannot block them.
-  const snapshot={...data,events:[]};
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(snapshot));
-  render(); if(msg)toast(msg);
-}
+function writeVerified(key,value) { const payload=JSON.stringify(value); localStorage.setItem(key,payload); if(localStorage.getItem(key)!==payload) throw new Error(`Storage verification failed: ${key}`); }
+function persistEvents() { writeVerified(EVENTS_STORAGE_KEY,data.events); }
+function save(msg) { try { writeVerified(STORAGE_KEY,{...data,events:[]}); render(); if(msg)toast(msg); return true; } catch(err) { console.error("Atlas OS save failed:",err); toast("Не удалось сохранить изменения. Создай резервную копию и проверь память браузера."); return false; } }
 try { if(!localStorage.getItem(EVENTS_STORAGE_KEY)&&data.events.length) persistEvents(); } catch(err) { console.warn("Atlas OS event migration:",err); }
 function formatDate(v) { if(!v)return "Без срока"; return new Date(v+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}); }
 function safeDate(v) { return v ? new Date(v+"T00:00:00") : null; }
@@ -483,30 +474,34 @@ $("#event-form").addEventListener("submit",e=>{
   }
 });
 $("#export-data").addEventListener("click",()=>{
-  const backup={format:"atlas-os-backup",version:2,exportedAt:new Date().toISOString(),data};
-  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`atlas-os-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast("Резервная копия подготовлена");
+  try {
+    const keys=[STORAGE_KEY,EVENTS_STORAGE_KEY,"atlas-os-finance-v2","atlas-os-habits-v2"],stores={};
+    keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)JSON.parse(v);stores[k]=v;});
+    const backup={format:"atlas-os-backup",version:3,appVersion:"3.0",exportedAt:new Date().toISOString(),stores};
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=`atlas-os-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Полная резервная копия создана");
+  } catch(err) { console.error(err);alert("Не удалось создать копию: "+err.message); }
 });
 $("#import-data-button").addEventListener("click",()=>$("#import-data-input").click());
 $("#import-data-input").addEventListener("change",async e=>{
   const file=e.target.files?.[0];if(!file)return;
-  try{
-    const parsed=JSON.parse(await file.text());const incoming=parsed.data||parsed;
-    if(!incoming||!Array.isArray(incoming.tasks)||!Array.isArray(incoming.notes))throw new Error("Некорректный формат резервной копии");
-    if(!confirm("Восстановление заменит текущие задачи, заметки, проекты и события. Продолжить?")){e.target.value="";return;}
-    data={
-      tasks:incoming.tasks.map(t=>({id:t.id||uid(),text:String(t.text||""),done:!!t.done,priority:t.priority||"normal",category:t.category||"Личное",dueDate:t.dueDate||"",projectId:t.projectId||""})),
-      notes:incoming.notes.map(n=>({id:n.id||uid(),text:String(n.text||""),createdAt:n.createdAt||Date.now()})),
-      settings:{name:incoming.settings?.name||""},
-      projects:Array.isArray(incoming.projects)?incoming.projects:[],
-      events:Array.isArray(incoming.events)?incoming.events:[],
-      transactions:Array.isArray(incoming.transactions)?incoming.transactions:[],
-      financeGoals:Array.isArray(incoming.financeGoals)?incoming.financeGoals:[],
-      monthlyBudget:Math.max(0,Number(incoming.monthlyBudget)||0),
-      habits:Array.isArray(incoming.habits)?incoming.habits.map(h=>({id:h.id||uid(),name:String(h.name||"Привычка"),target:Math.min(7,Math.max(1,Number(h.target)||7)),logs:Array.isArray(h.logs)?h.logs:[],createdAt:h.createdAt||Date.now()})):[]
-    };
-    persistEvents();localStorage.setItem(STORAGE_KEY,JSON.stringify({...data,events:[]}));$("#user-name").value=data.settings.name;updateGreeting();renderProjectSelect();render();toast("Резервная копия восстановлена");
-  }catch(err){alert("Не удалось восстановить файл: "+err.message);}
+  const keys=[STORAGE_KEY,EVENTS_STORAGE_KEY,"atlas-os-finance-v2","atlas-os-habits-v2"],before={};keys.forEach(k=>before[k]=localStorage.getItem(k));
+  try {
+    const backup=JSON.parse(await file.text());if(backup.format!=="atlas-os-backup")throw new Error("Неверный формат файла Atlas OS");
+    if(!confirm("Восстановить все разделы? Текущие данные будут заменены.")){e.target.value="";return;}
+    if(backup.version>=3&&backup.stores){keys.forEach(k=>{const raw=backup.stores[k]??null;if(raw===null)localStorage.removeItem(k);else{JSON.parse(raw);localStorage.setItem(k,raw);if(localStorage.getItem(k)!==raw)throw new Error("Проверка записи не пройдена: "+k);}});}
+    else {
+      const d=backup.data;if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.notes))throw new Error("Резервная копия неполная");
+      writeVerified(STORAGE_KEY,{...d,events:[],transactions:[],financeGoals:[],monthlyBudget:0,habits:[]});
+      writeVerified(EVENTS_STORAGE_KEY,Array.isArray(d.events)?d.events:[]);
+      writeVerified("atlas-os-finance-v2",{transactions:d.transactions||[],goals:d.financeGoals||[],budget:Number(d.monthlyBudget)||0});
+      writeVerified("atlas-os-habits-v2",{habits:d.habits||[]});
+    }
+    alert("Данные восстановлены. Приложение перезагрузится.");location.reload();
+  } catch(err) {
+    keys.forEach(k=>{try{if(before[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,before[k]);}catch(rollback){console.error(rollback);}});
+    console.error("Import failed",err);alert("Не удалось восстановить копию: "+err.message);
+  }
   e.target.value="";
 });
 const now=new Date();$("#today").textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
