@@ -442,8 +442,23 @@ $("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-na
 function updateGreeting(){$("#greeting").textContent=data.settings.name?`С возвращением, ${data.settings.name}.`:"Добро пожаловать.";}
 
 $("#transaction-date").value=calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+$("#event-date").value=calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
 $("#project-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#project-name").value.trim();if(!name)return;data.projects.unshift({id:uid(),name,description:$("#project-description").value.trim(),done:false,archived:false,priority:$("#project-priority").value,deadline:$("#project-deadline").value,subtasks:[],createdAt:Date.now()});e.target.reset();save("Проект создан");});
-$("#event-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#event-title").value.trim(),date=$("#event-date").value;if(!title||!date)return;data.events.push({id:uid(),title,date,time:$("#event-time").value,description:$("#event-description").value.trim()});selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");e.target.reset();save("Событие добавлено");});
+$("#show-event-form").addEventListener("click",()=>{const form=$("#event-form");form.hidden=false;$("#event-date").value=selectedCalendarDate||calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());$("#event-title").focus();});
+$("#cancel-event-form").addEventListener("click",()=>{$("#event-form").reset();$("#event-form").hidden=true;});
+$("#event-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const title=$("#event-title").value.trim(),date=$("#event-date").value;
+  if(!title||!date){toast("Укажи название и дату события");return;}
+  const event={id:uid(),title,date,time:$("#event-time").value||"",description:$("#event-description").value.trim()};
+  try{
+    data.events.push(event);
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");
+    e.target.reset();e.target.hidden=true;
+    render();toast("Событие сохранено");
+  }catch(err){data.events=data.events.filter(x=>x.id!==event.id);toast("Не удалось сохранить событие. Проверь память браузера.");}
+});
 $("#export-data").addEventListener("click",()=>{
   const backup={format:"atlas-os-backup",version:2,exportedAt:new Date().toISOString(),data};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});

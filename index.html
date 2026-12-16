@@ -161,25 +161,21 @@
     <div id="calendar-grid" class="calendar-grid" aria-label="Дни месяца"></div>
     <div class="calendar-legend"><span class="legend-dot event-legend"></span> События <span class="legend-dot task-legend"></span> Задачи <span class="legend-today"></span> Сегодня</div>
   </section>
-  <section class="panel module month-agenda-section">
-    <div class="module-head"><div><p class="eyebrow">MONTH AGENDA</p><h3>Все события и задачи месяца</h3></div><span id="month-agenda-count" class="module-mark">0</span></div>
-    <div id="month-agenda" class="month-agenda"></div>
-  </section>
   <section class="panel module">
     <div class="module-head"><div><p class="eyebrow">SELECTED DAY</p><h3 id="selected-date-label">Выберите дату</h3></div></div>
     <div id="selected-day-events" class="event-list"></div>
     <p id="selected-day-empty" class="empty-state">Выберите дату, чтобы увидеть все её события и задачи.</p>
   </section>
   <section class="panel module">
-    <div class="module-head"><div><p class="eyebrow">NEW EVENT</p><h3>Добавить событие</h3></div></div>
-    <form id="event-form" class="stack-form">
+    <button class="primary-button" id="show-event-form" type="button">＋ Добавить событие</button>
+    <form id="event-form" class="stack-form" hidden>
       <label>Название события<input id="event-title" maxlength="100" placeholder="Например, встреча или тренировка" required></label>
       <div class="form-grid">
         <label>Дата<input id="event-date" type="date" required></label>
         <label>Время<input id="event-time" type="time"></label>
       </div>
       <label>Описание<textarea id="event-description" rows="2" placeholder="Дополнительная информация"></textarea></label>
-      <button class="primary-button" type="submit">Добавить событие</button>
+      <div class="form-grid"><button class="primary-button" type="submit">Сохранить событие</button><button class="secondary-button" id="cancel-event-form" type="button">Отмена</button></div>
     </form>
   </section>
 </section>

@@ -500,3 +500,8 @@ body{
   .calendar-marker-label{padding:2px}
   .calendar-marker-label small{font-size:7px}
 }
+
+/* Atlas OS 2.9: компактная форма события */
+#event-form[hidden] { display: none !important; }
+#show-event-form { width: 100%; min-height: 48px; }
+#event-form { margin-top: 14px; }
