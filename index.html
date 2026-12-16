@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="Atlas OS — личная цифровая система">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>Atlas OS</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">PERSONAL SYSTEM</div>
+        <h1>Atlas <span>OS</span></h1>
+      </div>
+      <div class="avatar" aria-label="Профиль">A</div>
+    </header>
+
+    <main>
+      <section class="welcome panel">
+        <div class="welcome-copy">
+          <p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p>
+          <h2 id="greeting">Добро пожаловать.</h2>
+          <p class="muted" id="today"></p>
+        </div>
+        <div class="orb" aria-hidden="true"></div>
+      </section>
+
+      <section class="section-head">
+        <div><p class="eyebrow">OVERVIEW</p><h2>Главная</h2></div>
+        <span class="live-dot">СИСТЕМА АКТИВНА</span>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card panel">
+          <span class="stat-icon">✓</span>
+          <span class="stat-label">Задачи на сегодня</span>
+          <strong id="task-count">0</strong>
+          <small id="task-hint">Добавь первую задачу</small>
+        </article>
+        <article class="stat-card panel">
+          <span class="stat-icon">✎</span>
+          <span class="stat-label">Мои заметки</span>
+          <strong id="note-count">0</strong>
+          <small>Личные записи</small>
+        </article>
+      </section>
+
+      <section class="panel module">
+        <div class="module-head">
+          <div><p class="eyebrow">FOCUS</p><h3>Быстрая задача</h3></div>
+          <span class="module-mark">01</span>
+        </div>
+        <form id="task-form" class="entry-row">
+          <input id="task-input" type="text" maxlength="100" placeholder="Что нужно сделать?" autocomplete="off" required>
+          <button class="add-button" type="submit" aria-label="Добавить задачу">+</button>
+        </form>
+        <ul id="task-list" class="task-list"></ul>
+        <p id="empty-tasks" class="empty-state">Пока задач нет. Добавь первую.</p>
+      </section>
+
+      <section class="panel module">
+        <div class="module-head">
+          <div><p class="eyebrow">THOUGHTS</p><h3>Быстрая заметка</h3></div>
+          <span class="module-mark">02</span>
+        </div>
+        <form id="note-form" class="note-form">
+          <textarea id="note-input" rows="3" maxlength="500" placeholder="Запиши мысль, идею или напоминание..."></textarea>
+          <div class="note-actions">
+            <span class="muted">Сохраняется на этом устройстве</span>
+            <button class="primary-button" type="submit">Сохранить</button>
+          </div>
+        </form>
+        <div id="note-list" class="note-list"></div>
+        <p id="empty-notes" class="empty-state">Здесь будут твои заметки.</p>
+      </section>
+
+      <section class="section-head modules-title">
+        <div><p class="eyebrow">YOUR WORKSPACE</p><h2>Модули</h2></div>
+      </section>
+      <section class="module-grid">
+        <article class="module-tile panel"><span>₽</span><b>Финансы</b><small>Скоро</small></article>
+        <article class="module-tile panel"><span>↗</span><b>Тренировки</b><small>Скоро</small></article>
+        <article class="module-tile panel"><span>◇</span><b>Проекты</b><small>Скоро</small></article>
+        <article class="module-tile panel"><span>⌘</span><b>База знаний</b><small>Скоро</small></article>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <a class="nav-item active" href="#top"><span>⌂</span><small>Главная</small></a>
+      <a class="nav-item" href="#task-form"><span>✓</span><small>Задачи</small></a>
+      <a class="nav-item" href="#note-form"><span>✎</span><small>Заметки</small></a>
+      <a class="nav-item" href="#modules-title"><span>▦</span><small>Модули</small></a>
+    </nav>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
