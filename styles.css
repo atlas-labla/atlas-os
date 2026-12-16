@@ -134,3 +134,49 @@ button,input,textarea,select{font:inherit}.app-shell{max-width:680px;margin:0 au
 .work-tab{flex:1;min-width:0;padding:10px 5px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:11px;font-weight:700}
 .work-tab.active{background:#40345c;color:#f0eaff;box-shadow:inset 0 0 0 1px #8069b9}
 @media(max-width:370px){.top-nav{gap:3px;padding:4px}.top-nav-item{font-size:8px;min-height:44px}.top-nav-item span{font-size:15px}.work-tab{font-size:10px;padding:9px 3px}}
+
+/* Atlas OS 2.1 — calm graphite and sage palette */
+:root{
+  color-scheme:dark;
+  --bg:#18201f;
+  --panel:#222c2a;
+  --panel2:#293532;
+  --text:#e8eeea;
+  --muted:#aab8b0;
+  --line:#394843;
+  --accent:#a9c8b5;
+  --accent2:#739b86;
+  --input:#1b2522;
+}
+body{background:radial-gradient(ellipse at 85% 0%,#30423a 0%,transparent 40%),var(--bg);color:var(--text)}
+.panel,.task-card,.note-card,.project-card,.event-card,.upcoming-card,.habit-card{background:linear-gradient(145deg,#293632,#222c29);border-color:var(--line);box-shadow:0 8px 24px #07110d25}
+.topbar .avatar{background:linear-gradient(145deg,#a9c8b5,#668b78);color:#142019;box-shadow:0 7px 20px #0003}
+.orb{background:radial-gradient(circle at 35% 30%,#e1eee5,#a9c8b5 38%,#668b78 74%,#3d5b4b);box-shadow:0 0 38px #a9c8b533}
+.top-nav,.bottom-nav{background:#202b27f5;border-color:#405149}
+.nav-item{flex:1 1 0;min-width:0;color:#aab8b0;padding:5px 1px}
+.nav-item span{font-size:18px;line-height:1.1}
+.nav-item small{font-size:9px;white-space:nowrap}
+.nav-item.active{color:#c5dfce}
+.bottom-nav{justify-content:space-around;overflow:visible}
+.work-tabs{background:#202b27;border-color:var(--line)}
+.work-tab.active,.filter-chip.selected{background:#354b40;color:#e3f0e7;border-color:#739b86;box-shadow:inset 0 0 0 1px #739b86}
+.filter-chip{background:#293632;border-color:var(--line);color:var(--muted)}
+.primary-button,.add-button{background:#668b78;border-color:#8eae9b;color:#f4faf5}
+.secondary-button{background:#2d3b35;border-color:#53695e;color:#e0eae3}
+.text-button,.mini-link{color:#b7d4c1}
+.stat-icon,.module-tile span,.analytics-month-label{color:#b7d4c1}
+.live-dot{color:#a9d1b6}.live-dot:before{background:#8fc5a1}
+.entry-row input,.stack-form input,.stack-form textarea,.stack-form select,.note-form textarea,.search-box input,.subtask-add input,.goal-contribute input{background:var(--input);border-color:#465950;color:var(--text)}
+.entry-row input:focus,.stack-form input:focus,.stack-form textarea:focus,.stack-form select:focus,.note-form textarea:focus,.search-box input:focus{border-color:#8fb9a0}
+.task-item,.subtask-row{border-color:#394843}
+.priority.high{background:#513b3b;color:#efc0bb}.priority.low{background:#304b3e;color:#c4e4ce}
+.due.overdue,.finance-negative{color:#e6a5a0!important}.finance-positive{color:#a9d3b6!important}
+.finance-goal-card,.analytics-kpis>div,.habit-overview>div,.habit-stats>div{background:#1d2925;border-color:#394843}
+.habit-check{background:#344b3f;border-color:#739b86;color:#e3f0e7}.habit-check.checked{background:#304b3e;border-color:#739b86;color:#c4e4ce}
+.calendar-day{background:#293632;color:var(--text)}.calendar-day.today{border-color:#a9c8b5}.calendar-day.selected{background:#466553;border-color:#a9c8b5;color:#fff}.calendar-day.has-event:after,.legend-dot{background:#b7d4c1}.legend-today{border-color:#a9c8b5}
+.project-progress-track,.category-track,.trend-track{background:#1b2522;border-color:#405149}.project-progress-fill,.category-fill,.trend-bar{background:linear-gradient(90deg,#668b78,#b1d0bc)}
+.toast{background:#344b3f;border-color:#739b86;color:#f0f7f2}
+.dashboard-link{appearance:none;-webkit-appearance:none;text-align:left;color:var(--text);font:inherit;cursor:pointer;width:100%;transition:transform .15s,border-color .15s}
+.dashboard-link:active,.module-tile:active{transform:scale(.985)}
+.dashboard-link:focus-visible,.nav-item:focus-visible,.work-tab:focus-visible,.module-tile:focus-visible{outline:2px solid #a9c8b5;outline-offset:2px}
+@media(max-width:370px){.nav-item{flex:1 1 0}.nav-item small{font-size:8px}}

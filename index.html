@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171923">
+<meta name="theme-color" content="#18201f">
 <meta name="description" content="Atlas OS — личная цифровая система">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -35,13 +35,6 @@
   <div class="orb" aria-hidden="true"></div>
 </section>
 
-<nav class="top-nav" aria-label="Основная навигация">
-  <button class="top-nav-item active" data-top-screen="home"><span>⌂</span>Главная</button>
-  <button class="top-nav-item" data-top-screen="tasks"><span>▤</span>Работа</button>
-  <button class="top-nav-item" data-top-screen="calendar"><span>▦</span>Календарь</button>
-  <button class="top-nav-item" data-top-screen="finance"><span>₽</span>Финансы</button>
-  <button class="top-nav-item" data-top-screen="habits"><span>◷</span>Ритм</button>
-</nav>
 <nav class="work-tabs" id="work-tabs" aria-label="Разделы работы" hidden>
   <button class="work-tab active" data-work-screen="tasks">Задачи</button>
   <button class="work-tab" data-work-screen="projects">Проекты</button>
@@ -51,15 +44,15 @@
 <section class="screen active" id="screen-home">
   <div class="section-head"><div><p class="eyebrow">OVERVIEW</p><h2>Главная</h2></div><span class="live-dot">СИСТЕМА АКТИВНА</span></div>
   <section class="stats-grid">
-    <article class="stat-card panel"><span class="stat-icon">✓</span><span class="stat-label">Задачи выполнены</span><strong id="home-task-count">0/0</strong><small id="home-task-hint">Начни с небольшой цели</small></article>
-    <article class="stat-card panel"><span class="stat-icon">✎</span><span class="stat-label">Мои заметки</span><strong id="home-note-count">0</strong><small>Личные записи</small></article>
+    <button type="button" class="stat-card panel dashboard-link" data-go="tasks"><span class="stat-icon">✓</span><span class="stat-label">Задачи выполнены</span><strong id="home-task-count">0/0</strong><small id="home-task-hint">Начни с небольшой цели</small></button>
+    <button type="button" class="stat-card panel dashboard-link" data-go="notes"><span class="stat-icon">✎</span><span class="stat-label">Мои заметки</span><strong id="home-note-count">0</strong><small>Личные записи</small></button>
   </section>
 
   <section class="stats-grid dashboard-kpis">
-    <article class="stat-card panel"><span class="stat-icon">₽</span><span class="stat-label">Баланс месяца</span><strong id="home-finance-net">—</strong><small id="home-finance-hint">Доходы минус расходы</small></article>
-    <article class="stat-card panel"><span class="stat-icon">↗</span><span class="stat-label">Привычки сегодня</span><strong id="home-habit-count">—</strong><small id="home-habit-hint">Выполнено за день</small></article>
-    <article class="stat-card panel"><span class="stat-icon">◇</span><span class="stat-label">Проекты в работе</span><strong id="home-active-projects">0</strong><small id="home-project-hint">Активные проекты</small></article>
-    <article class="stat-card panel"><span class="stat-icon">⌛</span><span class="stat-label">Просроченные задачи</span><strong id="home-overdue-count">0</strong><small>Требуют внимания</small></article>
+    <button type="button" class="stat-card panel dashboard-link" data-go="finance"><span class="stat-icon">₽</span><span class="stat-label">Баланс месяца</span><strong id="home-finance-net">—</strong><small id="home-finance-hint">Доходы минус расходы</small></button>
+    <button type="button" class="stat-card panel dashboard-link" data-go="habits"><span class="stat-icon">↗</span><span class="stat-label">Привычки сегодня</span><strong id="home-habit-count">—</strong><small id="home-habit-hint">Выполнено за день</small></button>
+    <button type="button" class="stat-card panel dashboard-link" data-go="projects"><span class="stat-icon">◇</span><span class="stat-label">Проекты в работе</span><strong id="home-active-projects">0</strong><small id="home-project-hint">Активные проекты</small></button>
+    <button type="button" class="stat-card panel dashboard-link" data-go="tasks"><span class="stat-icon">⌛</span><span class="stat-label">Просроченные задачи</span><strong id="home-overdue-count">0</strong><small>Требуют внимания</small></button>
   </section>
 
   <section class="panel module">
@@ -312,11 +305,18 @@
     </div>
     <p class="tiny-warning">Импорт заменит текущие данные данными из резервной копии. Перед импортом рекомендуется сначала экспортировать текущую версию.</p>
   </section>
-  <p class="settings-version">Atlas OS · версия 2.0</p>
+  <p class="settings-version">Atlas OS · версия 2.1</p>
 </section>
 </main>
 
 
+<nav class="bottom-nav" aria-label="Основные разделы">
+  <button class="nav-item active" data-bottom-screen="home"><span>⌂</span><small>Главная</small></button>
+  <button class="nav-item" data-bottom-screen="tasks"><span>▤</span><small>Работа</small></button>
+  <button class="nav-item" data-bottom-screen="calendar"><span>▦</span><small>Календарь</small></button>
+  <button class="nav-item" data-bottom-screen="finance"><span>₽</span><small>Финансы</small></button>
+  <button class="nav-item" data-bottom-screen="habits"><span>◷</span><small>Ритм</small></button>
+</nav>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
 <script src="app.js"></script>
