@@ -101,7 +101,25 @@
 
 <section class="screen" id="screen-calendar">
   <div class="section-head"><div><p class="eyebrow">SCHEDULE</p><h2>Календарь</h2></div></div>
+  <section class="panel module calendar-panel">
+    <div class="calendar-toolbar">
+      <button class="calendar-arrow" id="calendar-prev" type="button" aria-label="Предыдущий месяц">‹</button>
+      <h3 id="calendar-month-label">Месяц 2026</h3>
+      <button class="calendar-arrow" id="calendar-next" type="button" aria-label="Следующий месяц">›</button>
+    </div>
+    <div class="calendar-weekdays" aria-hidden="true">
+      <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+    </div>
+    <div id="calendar-grid" class="calendar-grid" aria-label="Дни месяца"></div>
+    <div class="calendar-legend"><span class="legend-dot"></span> Есть события <span class="legend-today"></span> Сегодня</div>
+  </section>
   <section class="panel module">
+    <div class="module-head"><div><p class="eyebrow">SELECTED DAY</p><h3 id="selected-date-label">События на выбранную дату</h3></div></div>
+    <div id="selected-day-events" class="event-list"></div>
+    <p id="selected-day-empty" class="empty-state">На эту дату событий нет.</p>
+  </section>
+  <section class="panel module">
+    <div class="module-head"><div><p class="eyebrow">NEW EVENT</p><h3>Добавить событие</h3></div></div>
     <form id="event-form" class="stack-form">
       <label>Название события<input id="event-title" maxlength="100" placeholder="Например, встреча или тренировка" required></label>
       <div class="form-grid">
@@ -112,7 +130,10 @@
       <button class="primary-button full-button" type="submit">Добавить событие</button>
     </form>
   </section>
-  <div id="event-list" class="event-list"></div><p id="event-empty" class="empty-state">Событий пока нет.</p>
+  <section class="module">
+    <div class="module-head"><div><p class="eyebrow">ALL EVENTS</p><h3>Все события</h3></div></div>
+    <div id="event-list" class="event-list"></div><p id="event-empty" class="empty-state">Событий пока нет.</p>
+  </section>
 </section>
 
 <section class="screen" id="screen-settings">

@@ -15,6 +15,8 @@ function loadData() {
   } catch { return {tasks:[],notes:[],settings:{name:""},projects:[],events:[]}; }
 }
 let data = loadData(), currentFilter = "all", editingNoteId = null;
+let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedCalendarDate = new Date().toISOString().slice(0,10);
 function toast(msg) {
   const el=$("#toast"); el.textContent=msg; el.classList.add("show");
   clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2200);
@@ -91,6 +93,41 @@ function eventCard(e) {
   del.addEventListener("click",()=>{data.events=data.events.filter(x=>x.id!==e.id);save("Событие удалено");});
   top.append(main,del);card.append(top);return card;
 }
+function dateKey(year, month, day) {
+  return `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+}
+function renderCalendar() {
+  const year=calendarCursor.getFullYear(), month=calendarCursor.getMonth();
+  $("#calendar-month-label").textContent=calendarCursor.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+  const firstDay=new Date(year,month,1);
+  const mondayOffset=(firstDay.getDay()+6)%7;
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const prevMonthDays=new Date(year,month,0).getDate();
+  const todayKey=new Date().toISOString().slice(0,10);
+  const eventDates=new Set(data.events.map(e=>e.date));
+  const cells=[];
+  for(let i=0;i<42;i++){
+    let day, cellMonth=month, cellYear=year, outside=false;
+    if(i<mondayOffset){day=prevMonthDays-mondayOffset+i+1;outside=true;cellMonth=month-1;if(cellMonth<0){cellMonth=11;cellYear--;}}
+    else if(i>=mondayOffset+daysInMonth){day=i-(mondayOffset+daysInMonth)+1;outside=true;cellMonth=month+1;if(cellMonth>11){cellMonth=0;cellYear++;}}
+    else day=i-mondayOffset+1;
+    const key=dateKey(cellYear,cellMonth,day);
+    const b=document.createElement("button");b.type="button";b.className="calendar-day";
+    if(outside)b.classList.add("outside");
+    if(key===todayKey)b.classList.add("today");
+    if(key===selectedCalendarDate)b.classList.add("selected");
+    if(eventDates.has(key))b.classList.add("has-event");
+    b.textContent=day;b.setAttribute("aria-label",`${day} ${new Date(cellYear,cellMonth,day).toLocaleDateString("ru-RU",{month:"long"})}`);
+    b.addEventListener("click",()=>{selectedCalendarDate=key;$("#event-date").value=key;renderCalendar();});
+    cells.push(b);
+  }
+  $("#calendar-grid").replaceChildren(...cells);
+  const selected=new Date(selectedCalendarDate+"T00:00:00");
+  $("#selected-date-label").textContent=selected.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+  const dayEvents=data.events.filter(e=>e.date===selectedCalendarDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  $("#selected-day-events").replaceChildren(...dayEvents.map(eventCard));
+  $("#selected-day-empty").hidden=dayEvents.length>0;
+}
 function render() {
   const done=data.tasks.filter(t=>t.done).length;
   $("#home-task-count").textContent=`${done}/${data.tasks.length}`;
@@ -126,6 +163,7 @@ function render() {
   $("#project-list").replaceChildren(...data.projects.map(projectCard));$("#project-empty").hidden=data.projects.length>0;
   const events=[...data.events].sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
   $("#event-list").replaceChildren(...events.map(eventCard));$("#event-empty").hidden=events.length>0;
+  renderCalendar();
 }
 function showScreen(name) {
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===`screen-${name}`));
@@ -142,12 +180,14 @@ $("#cancel-note-edit").addEventListener("click",resetNote);
 $("#note-search").addEventListener("input",render);
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{currentFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("selected",x===b));render();}));
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.screen)));
+$("#calendar-prev").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar();});
+$("#calendar-next").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar();});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.go)));
 $("#profile-shortcut").addEventListener("click",()=>showScreen("settings"));
 $("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-name").value.trim();save("Настройки сохранены");updateGreeting();});
 function updateGreeting(){$("#greeting").textContent=data.settings.name?`С возвращением, ${data.settings.name}.`:"Добро пожаловать.";}
 $("#project-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#project-name").value.trim();if(!name)return;data.projects.unshift({id:uid(),name,description:$("#project-description").value.trim(),done:false,createdAt:Date.now()});e.target.reset();save("Проект создан");});
-$("#event-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#event-title").value.trim(),date=$("#event-date").value;if(!title||!date)return;data.events.push({id:uid(),title,date,time:$("#event-time").value,description:$("#event-description").value.trim()});e.target.reset();save("Событие добавлено");});
+$("#event-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#event-title").value.trim(),date=$("#event-date").value;if(!title||!date)return;data.events.push({id:uid(),title,date,time:$("#event-time").value,description:$("#event-description").value.trim()});selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");e.target.reset();save("Событие добавлено");});
 $("#export-data").addEventListener("click",()=>{
   const backup={format:"atlas-os-backup",version:1,exportedAt:new Date().toISOString(),data};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
