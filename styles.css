@@ -395,3 +395,58 @@ h1 span,.stat-icon,.module-tile span,.analytics-month-label,.search-box span,.te
 .month-agenda-toggle:active{background:#514536}
 .month-agenda{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .month-agenda-date{font-size:12px;color:#e0c49d;margin:9px 2px 0;text-transform:capitalize}
+
+
+/* Atlas OS 2.6 — warm stone and sand palette; replace green-tinted surfaces */
+:root{
+  --bg:#211f1d;
+  --panel:#2d2925;
+  --panel2:#37312b;
+  --text:#eee8df;
+  --muted:#b9aea1;
+  --line:#51473d;
+  --accent:#d4b68b;
+  --accent2:#a88762;
+  --input:#262320;
+}
+[hidden]{display:none!important}
+body{
+  background:radial-gradient(ellipse at 14% 0%,#40362d 0%,transparent 43%),radial-gradient(ellipse at 100% 36%,#342d27 0%,transparent 40%),var(--bg);
+  color:var(--text);
+}
+.panel,.task-card,.note-card,.project-card,.event-card,.upcoming-card{
+  background:linear-gradient(145deg,#37312b,#2b2723);
+  border-color:#51473d;
+  box-shadow:0 8px 24px #100d0a35;
+}
+.top-nav,.bottom-nav{background:rgba(43,38,33,.96);border-color:#5a4d40}
+.top-nav-item.active,.nav-item.active{background:linear-gradient(180deg,#62513f,#493d31);color:#f2dfc5;box-shadow:inset 0 0 0 1px #9a7d5b}
+.work-tabs{background:#28241f;border-color:#51473d}
+.work-tab.active,.filter-chip.selected{background:#514333;color:#f2e5d2;border-color:#a88762;box-shadow:inset 0 0 0 1px #a88762}
+.filter-chip,.calendar-day{background:#39322b;border-color:#51473d;color:var(--text)}
+.primary-button,.add-button{background:#927653;border-color:#c1a47e;color:#fff8ed}
+.secondary-button{background:#453a2e;border-color:#766047;color:#f0e3d0}
+.entry-row input,.stack-form input,.stack-form textarea,.stack-form select,.note-form textarea,.search-box input,.subtask-add input,.goal-contribute input{
+  background:#262320;border-color:#5a4d40;color:var(--text)
+}
+.entry-row input:focus,.stack-form input:focus,.stack-form textarea:focus,.stack-form select:focus,.note-form textarea:focus,.search-box input:focus{border-color:#d4b68b;box-shadow:0 0 0 2px #d4b68b25}
+.stat-icon,.module-tile span,.analytics-month-label,.search-box span,.text-button,.mini-link{color:#dfc39d}
+.calendar-day.today{border-color:#d4b68b}
+.calendar-day.selected{background:#70583d;border-color:#dfc39d;color:#fff8ed}
+.calendar-day.has-event:after,.event-legend{background:#91c5d2}
+.task-marker,.task-legend{background:#e2bd83}
+.legend-today{border-color:#dfc39d}
+.project-progress-track,.category-track,.trend-track{background:#211e1b;border-color:#574a3d}
+.project-progress-fill,.category-fill,.trend-bar{background:linear-gradient(90deg,#927653,#dfc39d)}
+.finance-goal-card,.analytics-kpis>div,.habit-overview>div,.habit-stats>div{background:#302a24;border-color:#51473d}
+.habit-check,.habit-check.checked{background:#514333;border-color:#a88762;color:#f1dfc5}
+.toast{background:#514333;border-color:#a88762;color:#fff5e7}
+.dashboard-link:focus-visible,.nav-item:focus-visible,.work-tab:focus-visible,.module-tile:focus-visible{outline:2px solid #dfc39d;outline-offset:2px}
+.month-agenda-toggle{background:#393129;border-color:#80684d;color:#f0dfc7;min-height:46px;font-size:13px}
+.month-agenda-toggle:active{background:#514333}
+.month-agenda{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.month-agenda-date{font-size:13px;color:#dfc39d;margin:10px 2px 0;text-transform:capitalize}
+.calendar-expand-toggle{margin-top:2px;margin-bottom:10px}
+#calendar-body{overflow:visible}
+.calendar-day{min-height:50px;cursor:pointer;touch-action:manipulation}
+.calendar-day:focus-visible{outline:2px solid #dfc39d;outline-offset:2px}

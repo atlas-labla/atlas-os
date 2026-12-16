@@ -155,13 +155,16 @@
       <h3 id="calendar-month-label">Месяц 2026</h3>
       <button class="calendar-arrow" id="calendar-next" type="button" aria-label="Следующий месяц">›</button>
     </div>
-    <button class="month-agenda-toggle" id="month-agenda-toggle" type="button" aria-expanded="false">Показать события месяца <span aria-hidden="true">⌄</span></button>
-    <div id="month-agenda" class="month-agenda" hidden></div>
-    <div class="calendar-weekdays" aria-hidden="true">
-      <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+    <button class="month-agenda-toggle calendar-expand-toggle" id="calendar-expand-toggle" type="button" aria-expanded="true" aria-controls="calendar-body">Свернуть календарь <span aria-hidden="true">⌃</span></button>
+    <div id="calendar-body">
+      <div class="calendar-weekdays" aria-hidden="true">
+        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+      </div>
+      <div id="calendar-grid" class="calendar-grid" aria-label="Дни месяца"></div>
+      <div class="calendar-legend"><span class="legend-dot event-legend"></span> Событие <span class="legend-dot task-legend"></span> Задача <span class="legend-today"></span> Сегодня</div>
     </div>
-    <div id="calendar-grid" class="calendar-grid" aria-label="Дни месяца"></div>
-    <div class="calendar-legend"><span class="legend-dot event-legend"></span> Событие <span class="legend-dot task-legend"></span> Задача <span class="legend-today"></span> Сегодня</div>
+    <button class="month-agenda-toggle" id="month-agenda-toggle" type="button" aria-expanded="false" aria-controls="month-agenda">Показать события месяца <span aria-hidden="true">⌄</span></button>
+    <div id="month-agenda" class="month-agenda" hidden></div>
   </section>
   <section class="panel module">
     <div class="module-head"><div><p class="eyebrow">DAILY AGENDA</p><h3 id="selected-date-label">План на выбранную дату</h3></div></div>
