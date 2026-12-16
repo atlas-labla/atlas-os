@@ -377,3 +377,21 @@ input[type="search"]:focus{
 .task-legend{background:#e2bd83}
 .legend-today{width:10px;height:10px}
 @media(max-width:370px){.calendar-day{min-height:43px}.calendar-weekdays,.calendar-grid{gap:4px}}
+
+
+/* Atlas OS 2.5 — warm muted accent on the existing green-charcoal background */
+:root{--accent:#d4b68b;--accent2:#a88762}
+h1 span,.stat-icon,.module-tile span,.analytics-month-label,.search-box span,.text-button,.mini-link{color:#dfc39d}
+.topbar .avatar{background:linear-gradient(145deg,#ead7b8,#a88762);color:#29241e;box-shadow:0 6px 18px #080e0c55}
+.nav-item.active{color:#e1c49b}
+.work-tab.active,.filter-chip.selected{background:#514536;color:#f1e6d4;border-color:#a88762;box-shadow:inset 0 0 0 1px #a88762}
+.primary-button,.add-button{background:#927653;border-color:#c1a47e;color:#fff8ed}
+.entry-row input:focus,.stack-form input:focus,.stack-form textarea:focus,.stack-form select:focus,.note-form textarea:focus,.search-box input:focus{border-color:#c4a77e;box-shadow:0 0 0 2px #c4a77e22}
+.calendar-day.today{border-color:#d4b68b}.calendar-day.selected{background:#62513d;border-color:#e0c49d;color:#fff}.calendar-day.has-event:after,.event-legend{background:#91c5d2}.task-marker,.task-legend{background:#e2bd83}.legend-today{border-color:#d4b68b}
+.project-progress-fill,.category-fill,.trend-bar{background:linear-gradient(90deg,#927653,#dfc39d)}
+.toast{background:#514536;border-color:#a88762;color:#fff5e7}
+.dashboard-link:focus-visible,.nav-item:focus-visible,.work-tab:focus-visible,.module-tile:focus-visible{outline:2px solid #d4b68b;outline-offset:2px}
+.month-agenda-toggle{width:100%;margin-top:13px;padding:11px 13px;border:1px solid #79664e;border-radius:12px;background:#303a39;color:#e7d4b7;font:700 12px Manrope;display:flex;justify-content:space-between;align-items:center}
+.month-agenda-toggle:active{background:#514536}
+.month-agenda{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.month-agenda-date{font-size:12px;color:#e0c49d;margin:9px 2px 0;text-transform:capitalize}

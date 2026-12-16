@@ -193,6 +193,24 @@ function renderCalendar() {
     cells.push(b);
   }
   $("#calendar-grid").replaceChildren(...cells);
+  const monthStart=dateKey(year,month,1), monthEnd=dateKey(year,month,daysInMonth);
+  const monthItems=[
+    ...data.events.filter(e=>e.date>=monthStart&&e.date<=monthEnd).map(e=>({date:e.date,time:e.time||"",node:eventCard(e)})),
+    ...data.tasks.filter(t=>!t.done&&t.dueDate>=monthStart&&t.dueDate<=monthEnd).map(t=>({date:t.dueDate,time:"",node:taskCard(t)}))
+  ].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const agenda=$("#month-agenda");
+  if(agenda){
+    if(monthItems.length){
+      const groups=[];let lastDate="";
+      monthItems.forEach(item=>{
+        if(item.date!==lastDate){const heading=document.createElement("h4");heading.className="month-agenda-date";heading.textContent=new Date(item.date+"T00:00:00").toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"});groups.push(heading);lastDate=item.date;}
+        groups.push(item.node);
+      });
+      agenda.replaceChildren(...groups);
+    }else{
+      const empty=document.createElement("p");empty.className="empty-state";empty.textContent="В этом месяце пока нет событий и задач со сроком.";agenda.replaceChildren(empty);
+    }
+  }
   const selected=new Date(selectedCalendarDate+"T00:00:00");
   $("#selected-date-label").textContent=selected.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
   const dayEvents=data.events.filter(e=>e.date===selectedCalendarDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
@@ -415,6 +433,7 @@ document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=
 document.querySelectorAll(".work-tab").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.workScreen)));
 $("#calendar-prev").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar();});
 $("#calendar-next").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar();});
+$("#month-agenda-toggle").addEventListener("click",()=>{const panel=$("#month-agenda"),button=$("#month-agenda-toggle");const opening=panel.hidden;panel.hidden=!opening;button.setAttribute("aria-expanded",String(opening));button.innerHTML=opening?'Скрыть события месяца <span aria-hidden="true">⌃</span>':'Показать события месяца <span aria-hidden="true">⌄</span>';});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.go)));
 $("#profile-shortcut").addEventListener("click",()=>showScreen("settings"));
 $("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-name").value.trim();save("Настройки сохранены");updateGreeting();});
