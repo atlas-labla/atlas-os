@@ -462,6 +462,8 @@ function showScreen(name) {
   const workTabs=document.querySelector("#work-tabs");
   workTabs.hidden=!isWork;
   document.querySelectorAll(".work-tab").forEach(b=>b.classList.toggle("active",b.dataset.workScreen===name));
+  // The monthly calendar is always fully expanded whenever its tab is opened.
+  if(name==="calendar") renderCalendar();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function resetNote(){editingNoteId=null;$("#note-input").value="";$("#note-editor-label").firstChild.textContent="Новая заметка";$("#note-submit").textContent="Сохранить";$("#cancel-note-edit").hidden=true;}

@@ -524,3 +524,22 @@ body{
 .connection-status{display:inline-flex;align-items:center;margin-left:8px;padding:3px 7px;border:1px solid var(--line);border-radius:999px;font-size:8px;letter-spacing:.7px;font-weight:800;vertical-align:middle;color:var(--muted)}
 .connection-status.online{color:#b8d7c1;border-color:#718c78}
 .connection-status.offline{color:#e0b98d;border-color:#a88762}
+
+
+/* Atlas OS 3.8 — calendar is permanently expanded on entry */
+#screen-calendar .calendar-panel,
+#screen-calendar #calendar-grid,
+#screen-calendar .calendar-weekdays,
+#screen-calendar .calendar-legend,
+#screen-calendar #selected-day-events {
+  display: grid;
+  visibility: visible;
+  opacity: 1;
+  max-height: none;
+  height: auto;
+  overflow: visible;
+}
+#screen-calendar .calendar-panel { display: block; }
+#screen-calendar #calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#screen-calendar .calendar-day { min-height: 61px; }
+#screen-calendar .calendar-blank { visibility: hidden; }
