@@ -279,3 +279,71 @@ body{
   .nav-item span{font-size:17px}
   .nav-item small{font-size:8px}
 }
+
+/* Atlas OS 2.3 — polished inputs and expressive, restrained icon colors */
+:root{
+  --bg:#1d2626;
+  --panel:#283332;
+  --panel2:#303c39;
+  --text:#e7eeea;
+  --muted:#aab9b2;
+  --line:#40504a;
+  --accent:#b9d2c5;
+  --accent2:#83ad98;
+  --input:#202c29;
+}
+/* Number and date inputs outside the standard form wrappers */
+.budget-form input,
+.finance-goal-card input,
+.goal-contribute input,
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="search"]{
+  color:var(--text);
+  background:#202c29;
+  border:1px solid #465b52;
+  border-radius:12px;
+  box-shadow:inset 0 1px 2px #0b141122;
+  color-scheme:dark;
+  accent-color:#91bea6;
+}
+.budget-form input{
+  min-height:46px;
+  padding:11px 13px;
+  font-size:14px;
+  letter-spacing:.1px;
+  outline:none;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.budget-form input::placeholder,
+input::placeholder,textarea::placeholder{color:#84958d;opacity:1}
+.budget-form input:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+input[type="search"]:focus{
+  background:#24332e;
+  border-color:#8bb59d;
+  box-shadow:0 0 0 3px #83ad9826;
+  outline:none;
+}
+/* Give functional icons distinct semantic colors without changing the base palette */
+.nav-item:nth-child(1) span{color:#a9c9bb}
+.nav-item:nth-child(2) span{color:#e2bd83}
+.nav-item:nth-child(3) span{color:#91c5d2}
+.nav-item:nth-child(4) span{color:#a9c99b}
+.nav-item:nth-child(5) span{color:#c4a8d8}
+.nav-item.active span{filter:brightness(1.12) saturate(1.15)}
+.stat-card:nth-child(1) .stat-icon{color:#e2bd83}
+.stat-card:nth-child(2) .stat-icon{color:#91c5d2}
+.stat-card:nth-child(3) .stat-icon{color:#a9c99b}
+.stat-card:nth-child(4) .stat-icon{color:#c4a8d8}
+.stat-card:nth-child(5) .stat-icon{color:#d7a68f}
+.stat-card:nth-child(6) .stat-icon{color:#d69a9a}
+.module-tile:nth-child(1) span{color:#d7a68f}
+.module-tile:nth-child(2) span{color:#91c5d2}
+.module-tile:nth-child(3) span{color:#a9c99b}
+.module-tile:nth-child(4) span{color:#c4a8d8}
+.stat-icon,.module-tile span,.nav-item span{ text-shadow:0 0 14px currentColor; }
+.nav-item.active{background:linear-gradient(180deg,#435b50,#354a41)}
