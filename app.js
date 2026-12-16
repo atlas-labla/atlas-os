@@ -15,11 +15,21 @@ function loadData() {
         deadline:p.deadline||"", subtasks:Array.isArray(p.subtasks)?p.subtasks.map(st=>({id:st.id||uid(),text:st.text||"",done:!!st.done})):[],
         createdAt:p.createdAt||Date.now()
       })) : [],
-      events: Array.isArray(s.events) ? s.events : []
+      events: Array.isArray(s.events) ? s.events : [],
+      transactions: Array.isArray(s.transactions) ? s.transactions.map(t=>({
+        id:t.id||uid(), type:t.type==="income"?"income":"expense",
+        amount:Math.max(0,Number(t.amount)||0), category:String(t.category||"Другое"),
+        date:t.date||new Date().toISOString().slice(0,10), note:String(t.note||"")
+      })) : [],
+      financeGoals: Array.isArray(s.financeGoals) ? s.financeGoals.map(g=>({
+        id:g.id||uid(), name:String(g.name||"Цель"), target:Math.max(1,Number(g.target)||1),
+        saved:Math.max(0,Number(g.saved)||0), createdAt:g.createdAt||Date.now()
+      })) : [],
+      monthlyBudget: Math.max(0,Number(s.monthlyBudget)||0)
     };
-  } catch { return {tasks:[],notes:[],settings:{name:""},projects:[],events:[]}; }
+   } catch { return {tasks:[],notes:[],settings:{name:""},projects:[],events:[],transactions:[],financeGoals:[],monthlyBudget:0}; }
 }
-let data = loadData(), currentFilter = "all", editingNoteId = null, currentProjectFilter = "active";
+let data = loadData(), currentFilter = "all", editingNoteId = null, currentProjectFilter = "active", currentFinanceFilter = "all";
 let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let selectedCalendarDate = new Date().toISOString().slice(0,10);
 function toast(msg) {
@@ -177,6 +187,69 @@ function renderCalendar() {
   $("#selected-day-events").replaceChildren(...dayEvents.map(eventCard));
   $("#selected-day-empty").hidden=dayEvents.length>0;
 }
+
+function rubles(value) {
+  return new Intl.NumberFormat("ru-RU",{style:"currency",currency:"RUB",maximumFractionDigits:0}).format(Number(value)||0);
+}
+function currentMonthKey() {
+  const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+}
+function renderFinance() {
+  const month=currentMonthKey();
+  const monthTransactions=data.transactions.filter(t=>String(t.date||"").slice(0,7)===month);
+  const totalIncome=data.transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+  const totalExpense=data.transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+  const monthIncome=monthTransactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+  const monthExpense=monthTransactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+  $("#finance-balance").textContent=rubles(totalIncome-totalExpense);
+  $("#finance-income").textContent=rubles(monthIncome);
+  $("#finance-expense").textContent=rubles(monthExpense);
+  $("#finance-month-label").textContent=new Date().toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+  $("#monthly-budget").value=data.monthlyBudget||"";
+  $("#budget-spent-label").textContent=`Потрачено: ${rubles(monthExpense)}`;
+  const remaining=data.monthlyBudget-monthExpense;
+  $("#budget-remaining").textContent=data.monthlyBudget?`${remaining>=0?"Осталось":"Превышение"}: ${rubles(Math.abs(remaining))}`:"Лимит не задан";
+  $("#budget-progress").style.width=data.monthlyBudget?`${Math.min(100,monthExpense/data.monthlyBudget*100)}%`:"0%";
+  $("#budget-progress").style.background=monthExpense>data.monthlyBudget&&data.monthlyBudget?"linear-gradient(90deg,#d66b78,#ed9b9b)":"linear-gradient(90deg,#8060d1,#c4adff)";
+
+  const goals=data.financeGoals;
+  $("#finance-goals").replaceChildren(...goals.map(g=>{
+    const card=document.createElement("article");card.className="finance-goal-card";
+    const head=document.createElement("div");head.className="finance-goal-head";
+    const name=document.createElement("strong");name.textContent=g.name;
+    const pct=document.createElement("b");pct.textContent=`${Math.min(100,Math.round(g.saved/g.target*100))}%`;
+    head.append(name,pct);
+    const amounts=document.createElement("div");amounts.className="finance-goal-amounts";amounts.textContent=`${rubles(g.saved)} из ${rubles(g.target)}`;
+    const track=document.createElement("div");track.className="project-progress-track";
+    const fill=document.createElement("div");fill.className="project-progress-fill";fill.style.width=`${Math.min(100,g.saved/g.target*100)}%`;track.append(fill);
+    const actions=document.createElement("form");actions.className="goal-contribute";
+    const input=document.createElement("input");input.type="number";input.min="1";input.step="1";input.placeholder="Внести, ₽";input.inputMode="numeric";input.required=true;
+    const add=document.createElement("button");add.type="submit";add.className="secondary-button";add.textContent="Пополнить";
+    const del=document.createElement("button");del.type="button";del.className="delete-button";del.textContent="Удалить";del.addEventListener("click",()=>{if(confirm("Удалить финансовую цель?")){data.financeGoals=data.financeGoals.filter(x=>x.id!==g.id);save("Цель удалена");}});
+    actions.append(input,add,del);
+    actions.addEventListener("submit",e=>{e.preventDefault();const amount=Number(input.value);if(!Number.isFinite(amount)||amount<=0)return;g.saved+=amount;save("Накопления обновлены");});
+    card.append(head,amounts,track,actions);return card;
+  }));
+  $("#finance-goals-empty").hidden=goals.length>0;
+
+  const txs=[...data.transactions].filter(t=>currentFinanceFilter==="all"||t.type===currentFinanceFilter)
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id.localeCompare(a.id));
+  $("#transaction-list").replaceChildren(...txs.map(t=>{
+    const row=document.createElement("article");row.className="transaction-row";
+    const info=document.createElement("div");info.className="transaction-info";
+    const title=document.createElement("strong");title.textContent=t.category;
+    const sub=document.createElement("small");sub.textContent=`${formatDate(t.date)}${t.note?" · "+t.note:""}`;
+    info.append(title,sub);
+    const amount=document.createElement("b");amount.className=t.type==="income"?"finance-positive":"finance-negative";
+    amount.textContent=`${t.type==="income"?"+":"−"}${rubles(t.amount)}`;
+    const del=document.createElement("button");del.type="button";del.className="delete-button";del.textContent="×";del.setAttribute("aria-label","Удалить операцию");
+    del.addEventListener("click",()=>{if(confirm("Удалить эту операцию?")){data.transactions=data.transactions.filter(x=>x.id!==t.id);save("Операция удалена");}});
+    row.append(info,amount,del);return row;
+  }));
+  $("#transaction-empty").hidden=txs.length>0;
+  $("#transaction-empty").textContent=currentFinanceFilter==="all"?"Операций пока нет. Добавь первую.":"Операций в этой категории пока нет.";
+}
+
 function render() {
   const done=data.tasks.filter(t=>t.done).length;
   $("#home-task-count").textContent=`${done}/${data.tasks.length}`;
@@ -216,6 +289,8 @@ function render() {
   const events=[...data.events].sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
   $("#event-list").replaceChildren(...events.map(eventCard));$("#event-empty").hidden=events.length>0;
   renderCalendar();
+
+  renderFinance();
 }
 function showScreen(name) {
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===`screen-${name}`));
@@ -239,10 +314,33 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 $("#profile-shortcut").addEventListener("click",()=>showScreen("settings"));
 $("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-name").value.trim();save("Настройки сохранены");updateGreeting();});
 function updateGreeting(){$("#greeting").textContent=data.settings.name?`С возвращением, ${data.settings.name}.`:"Добро пожаловать.";}
+
+$("#transaction-date").value=new Date().toISOString().slice(0,10);
+$("#transaction-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const amount=Number($("#transaction-amount").value),date=$("#transaction-date").value;
+  if(!Number.isFinite(amount)||amount<=0||!date)return;
+  data.transactions.unshift({id:uid(),type:$("#transaction-type").value,amount,category:$("#transaction-category").value,date,note:$("#transaction-note").value.trim()});
+  e.target.reset();$("#transaction-date").value=new Date().toISOString().slice(0,10);save("Операция добавлена");
+});
+$("#budget-form").addEventListener("submit",e=>{
+  e.preventDefault();const value=Number($("#monthly-budget").value);
+  data.monthlyBudget=Number.isFinite(value)&&value>0?value:0;save("Месячный бюджет сохранён");
+});
+$("#goal-form").addEventListener("submit",e=>{
+  e.preventDefault();const name=$("#goal-name").value.trim(),target=Number($("#goal-target").value);
+  if(!name||!Number.isFinite(target)||target<=0)return;
+  data.financeGoals.unshift({id:uid(),name,target,saved:0,createdAt:Date.now()});e.target.reset();save("Финансовая цель создана");
+});
+document.querySelectorAll("[data-finance-filter]").forEach(b=>b.addEventListener("click",()=>{
+  currentFinanceFilter=b.dataset.financeFilter;
+  document.querySelectorAll("[data-finance-filter]").forEach(x=>x.classList.toggle("selected",x===b));
+  renderFinance();
+}));
 $("#project-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#project-name").value.trim();if(!name)return;data.projects.unshift({id:uid(),name,description:$("#project-description").value.trim(),done:false,archived:false,priority:$("#project-priority").value,deadline:$("#project-deadline").value,subtasks:[],createdAt:Date.now()});e.target.reset();save("Проект создан");});
 $("#event-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#event-title").value.trim(),date=$("#event-date").value;if(!title||!date)return;data.events.push({id:uid(),title,date,time:$("#event-time").value,description:$("#event-description").value.trim()});selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");e.target.reset();save("Событие добавлено");});
 $("#export-data").addEventListener("click",()=>{
-  const backup={format:"atlas-os-backup",version:1,exportedAt:new Date().toISOString(),data};
+  const backup={format:"atlas-os-backup",version:2,exportedAt:new Date().toISOString(),data};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`atlas-os-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast("Резервная копия подготовлена");
 });
@@ -254,11 +352,14 @@ $("#import-data-input").addEventListener("change",async e=>{
     if(!incoming||!Array.isArray(incoming.tasks)||!Array.isArray(incoming.notes))throw new Error("Некорректный формат резервной копии");
     if(!confirm("Восстановление заменит текущие задачи, заметки, проекты и события. Продолжить?")){e.target.value="";return;}
     data={
-      tasks:incoming.tasks.map(t=>({id:t.id||uid(),text:String(t.text||""),done:!!t.done,priority:t.priority||"normal",category:t.category||"Личное",dueDate:t.dueDate||""})),
+      tasks:incoming.tasks.map(t=>({id:t.id||uid(),text:String(t.text||""),done:!!t.done,priority:t.priority||"normal",category:t.category||"Личное",dueDate:t.dueDate||"",projectId:t.projectId||""})),
       notes:incoming.notes.map(n=>({id:n.id||uid(),text:String(n.text||""),createdAt:n.createdAt||Date.now()})),
       settings:{name:incoming.settings?.name||""},
       projects:Array.isArray(incoming.projects)?incoming.projects:[],
-      events:Array.isArray(incoming.events)?incoming.events:[]
+      events:Array.isArray(incoming.events)?incoming.events:[],
+      transactions:Array.isArray(incoming.transactions)?incoming.transactions:[],
+      financeGoals:Array.isArray(incoming.financeGoals)?incoming.financeGoals:[],
+      monthlyBudget:Math.max(0,Number(incoming.monthlyBudget)||0)
     };
     localStorage.setItem(STORAGE_KEY,JSON.stringify(data));$("#user-name").value=data.settings.name;updateGreeting();renderProjectSelect();render();toast("Резервная копия восстановлена");
   }catch(err){alert("Не удалось восстановить файл: "+err.message);}

@@ -54,3 +54,33 @@ button,input,textarea,select{font:inherit}.app-shell{max-width:680px;margin:0 au
 .subtask-add input{min-width:0;flex:1;background:var(--input);border:1px solid #454a5d;border-radius:10px;padding:10px;color:var(--text);font:inherit;font-size:10px}
 .subtask-add button{white-space:nowrap}
 .linked-task{font-size:10px;color:var(--muted);padding:4px 0 0 2px}
+
+/* Atlas Finance 1.5 */
+.finance-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.finance-total{padding:14px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.finance-total:first-child{grid-column:1/-1}
+.finance-total span,.finance-total small{font-size:10px;color:var(--muted)}
+.finance-total strong{font-size:21px;letter-spacing:-.6px;overflow-wrap:anywhere}
+.finance-positive{color:#8ed6b0!important}.finance-negative{color:#ef9ba5!important}
+.budget-form{display:flex;align-items:end;gap:9px;margin-top:12px}
+.budget-form label{flex:1;min-width:0}
+.budget-form button{min-height:43px}
+.budget-progress-head{display:flex;justify-content:space-between;gap:8px;margin:13px 0 7px;font-size:9px;color:var(--muted)}
+.budget-progress-head b{text-align:right;color:var(--text)}
+.goal-form{margin-bottom:14px}
+.finance-goals{display:flex;flex-direction:column;gap:10px}
+.finance-goal-card{background:#1d202c;border:1px solid var(--line);border-radius:14px;padding:12px}
+.finance-goal-head{display:flex;justify-content:space-between;gap:10px;font-size:11px}
+.finance-goal-head b{color:var(--accent)}
+.finance-goal-amounts{font-size:10px;color:var(--muted);margin:7px 0}
+.goal-contribute{display:flex;gap:7px;align-items:center;margin-top:10px}
+.goal-contribute input{min-width:0;flex:1;width:40%;background:var(--input);border:1px solid var(--line);border-radius:9px;padding:9px;color:var(--text);font-size:10px}
+.goal-contribute .secondary-button{padding:9px 10px;font-size:9px}
+.finance-filter-row{display:flex;gap:7px;overflow-x:auto;margin:10px 0}
+.transaction-list{display:flex;flex-direction:column;gap:7px}
+.transaction-row{display:flex;align-items:center;gap:9px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.transaction-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.transaction-info strong{font-size:11px}
+.transaction-info small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.transaction-row> b{font-size:11px;white-space:nowrap}
+@media(max-width:370px){.goal-contribute{flex-wrap:wrap}.goal-contribute input{flex-basis:100%}.finance-total strong{font-size:18px}}
