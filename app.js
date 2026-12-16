@@ -1,9 +1,10 @@
 const STORAGE_KEY = "atlas-os-v1";
 const EVENTS_STORAGE_KEY = "atlas-os-events-v1";
-const PROFILE_DB_NAME = "atlas-os-profile";
+const PROFILE_DB_NAME = "atlas-os-profile-v2";
 const PROFILE_DB_STORE = "assets";
-function openProfileDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(PROFILE_DB_NAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(PROFILE_DB_STORE))request.result.createObjectStore(PROFILE_DB_STORE);};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Не удалось открыть хранилище фото"));});}
-async function profileAsset(action,value){const db=await openProfileDB();return new Promise((resolve,reject)=>{const tx=db.transaction(PROFILE_DB_STORE,"readwrite"),store=tx.objectStore(PROFILE_DB_STORE);let request;if(action==="get")request=store.get("avatar");else if(action==="delete")request=store.delete("avatar");else request=store.put(value,"avatar");tx.oncomplete=()=>{db.close();resolve(request?.result??true);};tx.onerror=()=>{db.close();reject(tx.error||new Error("Ошибка записи фото"));};tx.onabort=()=>{db.close();reject(tx.error||new Error("Операция с фото отменена"));};});}
+let profileAvatarObjectUrl = "";
+function openProfileDB(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window))return reject(new Error("Браузер не поддерживает хранилище фото"));const request=indexedDB.open(PROFILE_DB_NAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(PROFILE_DB_STORE))request.result.createObjectStore(PROFILE_DB_STORE);};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Не удалось открыть хранилище фото"));request.onblocked=()=>reject(new Error("Хранилище занято другой вкладкой Atlas OS"));});}
+async function profileAsset(action,value){const db=await openProfileDB();return new Promise((resolve,reject)=>{let tx,request;try{tx=db.transaction(PROFILE_DB_STORE,"readwrite");const store=tx.objectStore(PROFILE_DB_STORE);request=action==="get"?store.get("avatar"):action==="delete"?store.delete("avatar"):store.put(value,"avatar");}catch(err){db.close();reject(err);return;}let result;if(request)request.onsuccess=()=>{result=request.result;};tx.oncomplete=()=>{db.close();resolve(result??true);};tx.onerror=()=>{const err=tx.error||new Error("Ошибка записи фото");db.close();reject(err);};tx.onabort=()=>{const err=tx.error||new Error("Операция с фото отменена");db.close();reject(err);};});}
 const $ = s => document.querySelector(s);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
@@ -482,40 +483,28 @@ $("#profile-shortcut").addEventListener("click",()=>showScreen("settings"));
 $("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-name").value.trim();if(save("Настройки сохранены")){updateGreeting();updateProfileVisuals();}});
 function updateGreeting(){$("#greeting").textContent=data.settings.name?`С возвращением, ${data.settings.name}.`:"Добро пожаловать.";}
 function updateProfileVisuals(){
-  const name=String(data.settings.name||"").trim();
-  const initial=Array.from(name)[0]||"A";
-  const avatar=data.settings.avatar||"";
+  const name=String(data.settings.name||"").trim(),initial=Array.from(name)[0]||"A",avatar=data.settings.avatar||"";
   $("#profile-initial").textContent=initial.toLocaleUpperCase("ru-RU");
-  $("#profile-initial").hidden=!!avatar;
-  $("#profile-avatar-image").hidden=!avatar;
-  $("#welcome-avatar-image").hidden=!avatar;
-  $("#profile-photo-preview-image").hidden=!avatar;
-  $("#profile-photo-placeholder").hidden=!!avatar;
-  if(avatar){$("#profile-avatar-image").src=avatar;$("#welcome-avatar-image").src=avatar;$("#profile-photo-preview-image").src=avatar;}
+  $("#profile-initial").hidden=!!avatar;$("#profile-avatar-image").hidden=!avatar;$("#welcome-avatar-image").hidden=!avatar;$("#profile-photo-preview-image").hidden=!avatar;$("#profile-photo-placeholder").hidden=!!avatar;
+  if(profileAvatarObjectUrl){URL.revokeObjectURL(profileAvatarObjectUrl);profileAvatarObjectUrl="";}
+  if(avatar){profileAvatarObjectUrl=avatar instanceof Blob?URL.createObjectURL(avatar):String(avatar);["#profile-avatar-image","#welcome-avatar-image","#profile-photo-preview-image"].forEach(sel=>$(sel).src=profileAvatarObjectUrl);}
+  else ["#profile-avatar-image","#welcome-avatar-image","#profile-photo-preview-image"].forEach(sel=>$(sel).removeAttribute("src"));
   $("#remove-profile-photo").hidden=!avatar;
 }
-
 async function compressProfileImage(file){
   if(!file||!file.type.startsWith("image/"))throw new Error("Выбери файл изображения");
-  if(file.size>20*1024*1024)throw new Error("Размер исходного фото больше 20 МБ");
-  const image=await createImageBitmap(file);
-  const max=384,scale=Math.min(1,max/Math.max(image.width,image.height));
-  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
-  const ctx=canvas.getContext("2d");if(!ctx){image.close?.();throw new Error("Не удалось обработать изображение");}
-  ctx.drawImage(image,0,0,canvas.width,canvas.height);image.close?.();
-  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не удалось сжать фото")),"image/jpeg",0.72));
+  if(file.size>30*1024*1024)throw new Error("Размер исходного фото больше 30 МБ");
+  let image;try{image=await createImageBitmap(file);}catch{throw new Error("Не удалось открыть изображение. Попробуй JPG или PNG");}
+  const max=256,scale=Math.min(1,max/Math.max(image.width,image.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+  const ctx=canvas.getContext("2d");if(!ctx){image.close?.();throw new Error("Не удалось обработать изображение");}ctx.drawImage(image,0,0,canvas.width,canvas.height);image.close?.();
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error("Не удалось сжать фото")),"image/jpeg",0.58));if(!blob?.size)throw new Error("Получился пустой файл фото");return blob;
 }
 async function restoreProfilePhoto(){
-  try{let photo=await profileAsset("get");if(!photo){const raw=localStorage.getItem(STORAGE_KEY);const old=raw?JSON.parse(raw):null;if(old?.settings?.avatar){const legacy=old.settings.avatar;await profileAsset("put",legacy);old.settings.avatar="";writeVerified(STORAGE_KEY,old);photo=legacy;}}data.settings.avatar=photo||"";updateProfileVisuals();}
-  catch(err){console.error("Profile photo load failed",err);toast("Не удалось загрузить сохранённое фото профиля");}
+  try{let photo=await profileAsset("get");if(!photo){const raw=localStorage.getItem(STORAGE_KEY),old=raw?JSON.parse(raw):null,legacy=old?.settings?.avatar;if(typeof legacy==="string"&&legacy.startsWith("data:")){photo=await(await fetch(legacy)).blob();await profileAsset("put",photo);old.settings.avatar="";writeVerified(STORAGE_KEY,old);}}data.settings.avatar=photo||"";updateProfileVisuals();}
+  catch(err){console.error("Profile photo load failed",err);toast("Не удалось загрузить фото: "+(err.message||"ошибка хранилища"));}
 }
-$("#profile-photo-input").addEventListener("change",async e=>{
-  const file=e.target.files?.[0];if(!file)return;
-  try{const image=await compressProfileImage(file);await profileAsset("put",image);data.settings.avatar=image;updateProfileVisuals();toast("Фото профиля сохранено");}
-  catch(err){console.error("Profile image error",err);toast(err?.name==="QuotaExceededError"?"Недостаточно места для фото. Удали старое фото или освободи место браузера.":`Не удалось сохранить фото: ${err.message||"ошибка хранилища"}`);}
-  e.target.value="";
-});
-$("#remove-profile-photo").addEventListener("click",async()=>{try{await profileAsset("delete");data.settings.avatar="";updateProfileVisuals();toast("Фото профиля удалено");}catch(err){console.error(err);toast("Не удалось удалить фото профиля");}});
+$("#profile-photo-input").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const image=await compressProfileImage(file);await profileAsset("put",image);data.settings.avatar=image;updateProfileVisuals();toast("Фото профиля сохранено");}catch(err){console.error("Profile image error",err);toast("Не удалось сохранить фото: "+(err?.name==="QuotaExceededError"?"Недостаточно места в браузере":err.message||"ошибка хранилища"));}finally{e.target.value="";}});
+$("#remove-profile-photo").addEventListener("click",async()=>{try{await profileAsset("delete");data.settings.avatar="";updateProfileVisuals();toast("Фото профиля удалено");}catch(err){console.error("Profile photo delete failed",err);toast("Не удалось удалить фото: "+(err.message||"ошибка хранилища"));}});
 
 $("#transaction-date").value=calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
 $("#event-date").value=calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
