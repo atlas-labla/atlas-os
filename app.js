@@ -376,8 +376,6 @@ function render() {
   $("#event-list").replaceChildren(...events.map(eventCard));$("#event-empty").hidden=events.length>0;
   renderCalendar();
 
-  renderFinance();
-  renderHabits();
 }
 function showScreen(name) {
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===`screen-${name}`));
@@ -403,31 +401,6 @@ $("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-na
 function updateGreeting(){$("#greeting").textContent=data.settings.name?`С возвращением, ${data.settings.name}.`:"Добро пожаловать.";}
 
 $("#transaction-date").value=new Date().toISOString().slice(0,10);
-$("#transaction-form").addEventListener("submit",e=>{
-  e.preventDefault();
-  const amount=Number($("#transaction-amount").value),date=$("#transaction-date").value;
-  if(!Number.isFinite(amount)||amount<=0||!date)return;
-  data.transactions.unshift({id:uid(),type:$("#transaction-type").value,amount,category:$("#transaction-category").value,date,note:$("#transaction-note").value.trim()});
-  e.target.reset();$("#transaction-date").value=new Date().toISOString().slice(0,10);save("Операция добавлена");
-});
-$("#budget-form").addEventListener("submit",e=>{
-  e.preventDefault();const value=Number($("#monthly-budget").value);
-  data.monthlyBudget=Number.isFinite(value)&&value>0?value:0;save("Месячный бюджет сохранён");
-});
-$("#goal-form").addEventListener("submit",e=>{
-  e.preventDefault();const name=$("#goal-name").value.trim(),target=Number($("#goal-target").value);
-  if(!name||!Number.isFinite(target)||target<=0)return;
-  data.financeGoals.unshift({id:uid(),name,target,saved:0,deadline:$("#goal-deadline").value,createdAt:Date.now()});e.target.reset();save("Финансовая цель создана");
-});
-$("#finance-month-prev").addEventListener("click",()=>{analyticsMonth=new Date(analyticsMonth.getFullYear(),analyticsMonth.getMonth()-1,1);renderAnalytics();});
-$("#finance-month-next").addEventListener("click",()=>{analyticsMonth=new Date(analyticsMonth.getFullYear(),analyticsMonth.getMonth()+1,1);renderAnalytics();});
-document.querySelectorAll("[data-finance-filter]").forEach(b=>b.addEventListener("click",()=>{
-  currentFinanceFilter=b.dataset.financeFilter;
-  document.querySelectorAll("[data-finance-filter]").forEach(x=>x.classList.toggle("selected",x===b));
-  renderFinance();
-  renderHabits();
-}));
-$("#habit-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#habit-name").value.trim(),target=Number($("#habit-target").value);if(!name)return;data.habits.unshift({id:uid(),name,target:Math.min(7,Math.max(1,target)),logs:[],createdAt:Date.now()});e.target.reset();$("#habit-target").value="7";save("Привычка добавлена");});
 $("#project-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#project-name").value.trim();if(!name)return;data.projects.unshift({id:uid(),name,description:$("#project-description").value.trim(),done:false,archived:false,priority:$("#project-priority").value,deadline:$("#project-deadline").value,subtasks:[],createdAt:Date.now()});e.target.reset();save("Проект создан");});
 $("#event-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#event-title").value.trim(),date=$("#event-date").value;if(!title||!date)return;data.events.push({id:uid(),title,date,time:$("#event-time").value,description:$("#event-description").value.trim()});selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");e.target.reset();save("Событие добавлено");});
 $("#export-data").addEventListener("click",()=>{
