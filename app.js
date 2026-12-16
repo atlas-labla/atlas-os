@@ -617,8 +617,11 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
     data.notes.forEach(n=>{if(count<limit&&String(n.text).toLocaleLowerCase('ru-RU').includes(q)){addResult('ЗАМЕТКА',n.text.slice(0,100),new Date(n.createdAt||Date.now()).toLocaleDateString('ru-RU'),'notes','#note-search');count++;}});
     data.projects.forEach(x=>{if(count<limit&&`${x.name} ${x.description||''}`.toLocaleLowerCase('ru-RU').includes(q)){addResult('ПРОЕКТ',x.name,x.archived?'В архиве':'В работе','projects','#project-name');count++;}});
     data.events.forEach(x=>{if(count<limit&&`${x.title} ${x.description||''}`.toLocaleLowerCase('ru-RU').includes(q)){addResult('СОБЫТИЕ',x.title,`${x.date||''} ${x.time||''}`,'calendar','#event-title');count++;}});
-    data.transactions.forEach(x=>{if(count<limit&&`${x.category} ${x.note||''} ${x.amount}`.toLocaleLowerCase('ru-RU').includes(q)){addResult('ФИНАНСЫ',`${x.type==='income'?'+':'−'}${x.amount} ₽ · ${x.category}`,`${x.date||''} ${x.note||''}`,'finance','#transaction-amount');count++;}});
-    data.habits.forEach(x=>{if(count<limit&&String(x.name).toLocaleLowerCase('ru-RU').includes(q)){addResult('ПРИВЫЧКА',x.name,'Отслеживание привычки','habits','#habit-name');count++;}});
+    let liveFinance={transactions:[]},liveHabits={habits:[]};
+    try{liveFinance=JSON.parse(localStorage.getItem('atlas-os-finance-v2')||'{"transactions":[]}')||liveFinance;}catch(err){console.warn('Atlas search finance read failed:',err);}
+    try{liveHabits=JSON.parse(localStorage.getItem('atlas-os-habits-v2')||'{"habits":[]}')||liveHabits;}catch(err){console.warn('Atlas search habits read failed:',err);}
+    (Array.isArray(liveFinance.transactions)?liveFinance.transactions:[]).forEach(x=>{if(count<limit&&`${x.category} ${x.note||''} ${x.amount}`.toLocaleLowerCase('ru-RU').includes(q)){addResult('ФИНАНСЫ',`${x.type==='income'?'+':'−'}${x.amount} ₽ · ${x.category}`,`${x.date||''} ${x.note||''}`,'finance','#transaction-amount');count++;}});
+    (Array.isArray(liveHabits.habits)?liveHabits.habits:[]).forEach(x=>{if(count<limit&&String(x.name).toLocaleLowerCase('ru-RU').includes(q)){addResult('ПРИВЫЧКА',x.name,'Отслеживание привычки','habits','#habit-name');count++;}});
     if(!count){const empty=document.createElement('p');empty.className='muted';empty.textContent='Ничего не найдено. Попробуй другой запрос.';results.append(empty);}
   });
 })();

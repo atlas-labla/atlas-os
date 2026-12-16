@@ -68,6 +68,26 @@
       notify(message);
     }
   };
+  // Apply finance changes atomically: persist first, then refresh the UI.
+  // If storage fails, restore the in-memory snapshot so the screen stays consistent.
+  const mutateFinance = (mutator, message) => {
+    const before = JSON.stringify(finance);
+    try {
+      mutator(finance);
+      if (!write(FINANCE_KEY, finance)) {
+        finance = JSON.parse(before);
+        return false;
+      }
+      renderFinance();
+      notify(message);
+      return true;
+    } catch (err) {
+      finance = JSON.parse(before);
+      console.error("Atlas finance update failed:", err);
+      notify("Не удалось изменить данные. Попробуй ещё раз.");
+      return false;
+    }
+  };
   const saveHabits = (message) => {
     if (write(HABITS_KEY, habitsData)) {
       renderHabits();
