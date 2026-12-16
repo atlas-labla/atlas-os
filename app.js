@@ -375,6 +375,7 @@ function render() {
   const events=[...data.events].sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
   $("#event-list").replaceChildren(...events.map(eventCard));$("#event-empty").hidden=events.length>0;
   renderCalendar();
+  if (window.refreshAtlasDashboard) window.refreshAtlasDashboard();
 
 }
 function showScreen(name) {

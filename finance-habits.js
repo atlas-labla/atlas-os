@@ -142,6 +142,7 @@
       row.append(head,track);return row;
     }));
     if ($("category-empty")) $("category-empty").hidden=entries.length>0;
+    if (window.refreshAtlasDashboard) window.refreshAtlasDashboard();
     const bars=[];
     for(let i=5;i>=0;i--){const d=new Date(monthCursor.getFullYear(),monthCursor.getMonth()-i,1),k=monthKey(d);bars.push({label:d.toLocaleDateString("ru-RU",{month:"short"}),value:finance.transactions.filter(t=>t.type==="expense"&&(t.date||"").slice(0,7)===k).reduce((s,t)=>s+t.amount,0)});}
     const maxBar=Math.max(1,...bars.map(x=>x.value));
@@ -174,6 +175,7 @@
     if ($("habit-week-total")) $("habit-week-total").textContent=habitsData.habits.reduce((n,h)=>n+h.logs.filter(d=>{const dt=new Date(d+"T00:00:00"),now=new Date();const diff=(new Date(now.getFullYear(),now.getMonth(),now.getDate())-dt)/86400000;return diff>=0&&diff<7;}).length,0);
     if ($("habit-month-total")) $("habit-month-total").textContent=habitsData.habits.reduce((n,h)=>n+h.logs.filter(d=>{const dt=new Date(d+"T00:00:00"),now=new Date();const diff=(new Date(now.getFullYear(),now.getMonth(),now.getDate())-dt)/86400000;return diff>=0&&diff<30;}).length,0);
     if ($("habit-week-rate")) {const target=habitsData.habits.reduce((n,h)=>n+h.target,0);const count=Number($("habit-week-total")?.textContent)||0;$("habit-week-rate").textContent=target?`${Math.min(100,Math.round(count/target*100))}%`:"—";}
+    if (window.refreshAtlasDashboard) window.refreshAtlasDashboard();
   }
 
   $("transaction-form")?.addEventListener("submit",e=>{
@@ -198,6 +200,41 @@
   document.querySelectorAll("[data-finance-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.financeFilter;document.querySelectorAll("[data-finance-filter]").forEach(x=>x.classList.toggle("selected",x===b));renderFinance();}));
   $("finance-month-prev")?.addEventListener("click",()=>{monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()-1,1);renderFinance();});
   $("finance-month-next")?.addEventListener("click",()=>{monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+1,1);renderFinance();});
+
+  window.refreshAtlasDashboard = function() {
+    const app = read(LEGACY_KEY, {});
+    const tasks = Array.isArray(app.tasks) ? app.tasks : [];
+    const projects = Array.isArray(app.projects) ? app.projects : [];
+    const todayKey = today();
+    const overdue = tasks.filter(t=>!t.done&&t.dueDate&&t.dueDate<todayKey).length;
+    const activeProjects = projects.filter(p=>!p.archived&&!p.done);
+    const net = finance.transactions.filter(t=>(t.date||"").slice(0,7)===todayKey.slice(0,7))
+      .reduce((sum,t)=>sum+(t.type==="income"?t.amount:-t.amount),0);
+    const completedHabits = habitsData.habits.filter(h=>h.logs.includes(todayKey)).length;
+    const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+    set("home-finance-net",money(net));
+    set("home-finance-hint",`Операций за месяц: ${finance.transactions.filter(t=>(t.date||"").slice(0,7)===todayKey.slice(0,7)).length}`);
+    set("home-habit-count",`${completedHabits}/${habitsData.habits.length}`);
+    set("home-habit-hint",habitsData.habits.length?"Выполнено сегодня":"Добавь первую привычку");
+    set("home-active-projects",String(activeProjects.length));
+    set("home-project-hint",`${projects.filter(p=>p.archived).length} в архиве`);
+    set("home-overdue-count",String(overdue));
+    const summary=$("home-daily-summary");
+    if(summary){
+      const lines=[
+        ["Задачи",`${tasks.filter(t=>t.done).length} из ${tasks.length} выполнено`],
+        ["Привычки",`${completedHabits} из ${habitsData.habits.length} отмечено`],
+        ["Финансовый результат",money(net)]
+      ];
+      summary.replaceChildren(...lines.map(([label,value])=>{const row=document.createElement("div");row.className="summary-line";const a=document.createElement("span");a.textContent=label;const b=document.createElement("strong");b.textContent=value;row.append(a,b);return row;}));
+    }
+    const deadlineList=$("home-project-deadlines");
+    if(deadlineList){
+      const upcoming=activeProjects.filter(p=>p.deadline&&p.deadline>=todayKey).sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,4);
+      deadlineList.replaceChildren(...upcoming.map(p=>{const row=document.createElement("div");row.className="dashboard-deadline";const info=document.createElement("div");const name=document.createElement("strong");name.textContent=p.name;const meta=document.createElement("small");meta.textContent="Дедлайн проекта";info.append(name,meta);const date=document.createElement("b");date.textContent=formatDate(p.deadline);row.append(info,date);return row;}));
+      const empty=$("home-project-deadlines-empty");if(empty)empty.hidden=upcoming.length>0;
+    }
+  };
 
   // Ensure date field has a value and render once after the base application has initialized.
   if ($("transaction-date") && !$("transaction-date").value) $("transaction-date").value=today();
