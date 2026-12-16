@@ -1,5 +1,9 @@
 const STORAGE_KEY = "atlas-os-v1";
 const EVENTS_STORAGE_KEY = "atlas-os-events-v1";
+const PROFILE_DB_NAME = "atlas-os-profile";
+const PROFILE_DB_STORE = "assets";
+function openProfileDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(PROFILE_DB_NAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(PROFILE_DB_STORE))request.result.createObjectStore(PROFILE_DB_STORE);};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Не удалось открыть хранилище фото"));});}
+async function profileAsset(action,value){const db=await openProfileDB();return new Promise((resolve,reject)=>{const tx=db.transaction(PROFILE_DB_STORE,"readwrite"),store=tx.objectStore(PROFILE_DB_STORE);let request;if(action==="get")request=store.get("avatar");else if(action==="delete")request=store.delete("avatar");else request=store.put(value,"avatar");tx.oncomplete=()=>{db.close();resolve(request?.result??true);};tx.onerror=()=>{db.close();reject(tx.error||new Error("Ошибка записи фото"));};tx.onabort=()=>{db.close();reject(tx.error||new Error("Операция с фото отменена"));};});}
 const $ = s => document.querySelector(s);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
@@ -9,7 +13,7 @@ function loadData() {
     return {
       tasks: Array.isArray(s.tasks) ? s.tasks.map(t => ({id:t.id||uid(),text:t.text||"",done:!!t.done,priority:t.priority||"normal",category:t.category||"Личное",dueDate:t.dueDate||"",projectId:t.projectId||""})) : [],
       notes: Array.isArray(s.notes) ? s.notes.map(n => ({id:n.id||uid(),text:n.text||"",createdAt:n.createdAt||Date.now()})) : [],
-      settings: {name:s.settings?.name||"",avatar:s.settings?.avatar||""},
+      settings: {name:s.settings?.name||"",avatar:""},
       projects: Array.isArray(s.projects) ? s.projects.map(p => ({
         id:p.id||uid(), name:p.name||"Без названия", description:p.description||"",
         done:!!p.done, archived:!!p.archived, priority:p.priority||"normal",
@@ -41,7 +45,7 @@ function toast(msg) {
 }
 function writeVerified(key,value) { const payload=JSON.stringify(value); localStorage.setItem(key,payload); if(localStorage.getItem(key)!==payload) throw new Error(`Storage verification failed: ${key}`); }
 function persistEvents(events=data.events) { writeVerified(EVENTS_STORAGE_KEY,events); }
-function save(msg) { try { writeVerified(STORAGE_KEY,{...data,events:[]}); render(); if(msg)toast(msg); return true; } catch(err) { console.error("Atlas OS save failed:",err); toast("Не удалось сохранить изменения. Создай резервную копию и проверь память браузера."); return false; } }
+function save(msg) { try { const snapshot={...data,settings:{...data.settings,avatar:""},events:[]}; writeVerified(STORAGE_KEY,snapshot); render(); if(msg)toast(msg); return true; } catch(err) { console.error("Atlas OS save failed:",err); toast("Не удалось сохранить изменения. Создай резервную копию и проверь память браузера."); return false; } }
 try { if(!localStorage.getItem(EVENTS_STORAGE_KEY)&&data.events.length) persistEvents(); } catch(err) { console.warn("Atlas OS event migration:",err); }
 function formatDate(v) { if(!v)return "Без срока"; return new Date(v+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}); }
 function safeDate(v) { return v ? new Date(v+"T00:00:00") : null; }
@@ -493,19 +497,25 @@ function updateProfileVisuals(){
 
 async function compressProfileImage(file){
   if(!file||!file.type.startsWith("image/"))throw new Error("Выбери файл изображения");
+  if(file.size>20*1024*1024)throw new Error("Размер исходного фото больше 20 МБ");
   const image=await createImageBitmap(file);
-  const max=512,scale=Math.min(1,max/Math.max(image.width,image.height));
+  const max=384,scale=Math.min(1,max/Math.max(image.width,image.height));
   const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
-  const ctx=canvas.getContext("2d");ctx.drawImage(image,0,0,canvas.width,canvas.height);image.close?.();
-  return canvas.toDataURL("image/jpeg",0.82);
+  const ctx=canvas.getContext("2d");if(!ctx){image.close?.();throw new Error("Не удалось обработать изображение");}
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);image.close?.();
+  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не удалось сжать фото")),"image/jpeg",0.72));
+}
+async function restoreProfilePhoto(){
+  try{let photo=await profileAsset("get");if(!photo){const raw=localStorage.getItem(STORAGE_KEY);const old=raw?JSON.parse(raw):null;if(old?.settings?.avatar){const legacy=old.settings.avatar;await profileAsset("put",legacy);old.settings.avatar="";writeVerified(STORAGE_KEY,old);photo=legacy;}}data.settings.avatar=photo||"";updateProfileVisuals();}
+  catch(err){console.error("Profile photo load failed",err);toast("Не удалось загрузить сохранённое фото профиля");}
 }
 $("#profile-photo-input").addEventListener("change",async e=>{
   const file=e.target.files?.[0];if(!file)return;
-  try{const image=await compressProfileImage(file);data.settings.avatar=image;if(save("Фото профиля сохранено")){updateProfileVisuals();}}
-  catch(err){console.error("Profile image error",err);toast("Не удалось загрузить фото. Попробуй другое изображение.");}
+  try{const image=await compressProfileImage(file);await profileAsset("put",image);data.settings.avatar=image;updateProfileVisuals();toast("Фото профиля сохранено");}
+  catch(err){console.error("Profile image error",err);toast(err?.name==="QuotaExceededError"?"Недостаточно места для фото. Удали старое фото или освободи место браузера.":`Не удалось сохранить фото: ${err.message||"ошибка хранилища"}`);}
   e.target.value="";
 });
-$("#remove-profile-photo").addEventListener("click",()=>{data.settings.avatar="";if(save("Фото профиля удалено"))updateProfileVisuals();});
+$("#remove-profile-photo").addEventListener("click",async()=>{try{await profileAsset("delete");data.settings.avatar="";updateProfileVisuals();toast("Фото профиля удалено");}catch(err){console.error(err);toast("Не удалось удалить фото профиля");}});
 
 $("#transaction-date").value=calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
 $("#event-date").value=calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
@@ -571,5 +581,5 @@ $("#import-data-input").addEventListener("change",async e=>{
   e.target.value="";
 });
 const now=new Date();$("#today").textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-$("#user-name").value=data.settings.name;updateGreeting();updateProfileVisuals();renderProjectSelect();render();
+$("#user-name").value=data.settings.name;updateGreeting();updateProfileVisuals();restoreProfilePhoto();renderProjectSelect();render();
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.log("SW:",err)));
