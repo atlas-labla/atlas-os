@@ -148,28 +148,27 @@
 </section>
 
 <section class="screen" id="screen-calendar">
-  <div class="section-head"><div><p class="eyebrow">MONTH OVERVIEW</p><h2>План месяца</h2></div></div>
+  <div class="section-head"><div><p class="eyebrow">MONTH OVERVIEW</p><h2>План месяца</h2><p class="calendar-intro">Все события и задачи с дедлайнами — в одном календаре.</p></div></div>
   <section class="panel module calendar-panel">
     <div class="calendar-toolbar">
       <button class="calendar-arrow" id="calendar-prev" type="button" aria-label="Предыдущий месяц">‹</button>
       <h3 id="calendar-month-label">Месяц 2026</h3>
       <button class="calendar-arrow" id="calendar-next" type="button" aria-label="Следующий месяц">›</button>
     </div>
-    <button class="month-agenda-toggle calendar-expand-toggle" id="calendar-expand-toggle" type="button" aria-expanded="true" aria-controls="calendar-body">Свернуть календарь <span aria-hidden="true">⌃</span></button>
-    <div id="calendar-body">
-      <div class="calendar-weekdays" aria-hidden="true">
-        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
-      </div>
-      <div id="calendar-grid" class="calendar-grid" aria-label="Дни месяца"></div>
-      <div class="calendar-legend"><span class="legend-dot event-legend"></span> Событие <span class="legend-dot task-legend"></span> Задача <span class="legend-today"></span> Сегодня</div>
+    <div class="calendar-weekdays" aria-hidden="true">
+      <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
     </div>
-    <button class="month-agenda-toggle" id="month-agenda-toggle" type="button" aria-expanded="false" aria-controls="month-agenda">Показать события месяца <span aria-hidden="true">⌄</span></button>
-    <div id="month-agenda" class="month-agenda" hidden></div>
+    <div id="calendar-grid" class="calendar-grid" aria-label="Дни месяца"></div>
+    <div class="calendar-legend"><span class="legend-dot event-legend"></span> События <span class="legend-dot task-legend"></span> Задачи <span class="legend-today"></span> Сегодня</div>
+  </section>
+  <section class="panel module month-agenda-section">
+    <div class="module-head"><div><p class="eyebrow">MONTH AGENDA</p><h3>Все события и задачи месяца</h3></div><span id="month-agenda-count" class="module-mark">0</span></div>
+    <div id="month-agenda" class="month-agenda"></div>
   </section>
   <section class="panel module">
-    <div class="module-head"><div><p class="eyebrow">DAILY AGENDA</p><h3 id="selected-date-label">План на выбранную дату</h3></div></div>
+    <div class="module-head"><div><p class="eyebrow">SELECTED DAY</p><h3 id="selected-date-label">Выберите дату</h3></div></div>
     <div id="selected-day-events" class="event-list"></div>
-    <p id="selected-day-empty" class="empty-state">На эту дату событий нет.</p>
+    <p id="selected-day-empty" class="empty-state">Выберите дату, чтобы увидеть все её события и задачи.</p>
   </section>
   <section class="panel module">
     <div class="module-head"><div><p class="eyebrow">NEW EVENT</p><h3>Добавить событие</h3></div></div>
@@ -179,16 +178,11 @@
         <label>Дата<input id="event-date" type="date" required></label>
         <label>Время<input id="event-time" type="time"></label>
       </div>
-      <label>Заметка<textarea id="event-description" rows="2" maxlength="300" placeholder="Дополнительная информация (необязательно)"></textarea></label>
-      <button class="primary-button full-button" type="submit">Добавить событие</button>
+      <label>Описание<textarea id="event-description" rows="2" placeholder="Дополнительная информация"></textarea></label>
+      <button class="primary-button" type="submit">Добавить событие</button>
     </form>
   </section>
-  <section class="module">
-    <div class="module-head"><div><p class="eyebrow">ALL EVENTS</p><h3>Все события</h3></div></div>
-    <div id="event-list" class="event-list"></div><p id="event-empty" class="empty-state">Событий пока нет.</p>
-  </section>
 </section>
-
 
 <section class="screen" id="screen-finance">
   <div class="section-head"><div><p class="eyebrow">PERSONAL FINANCE</p><h2>Финансы</h2></div></div>

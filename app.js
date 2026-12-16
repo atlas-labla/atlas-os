@@ -159,63 +159,65 @@ function dateKey(year, month, day) {
 }
 function renderCalendar() {
   const year=calendarCursor.getFullYear(), month=calendarCursor.getMonth();
-  $("#calendar-month-label").textContent=calendarCursor.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+  const monthStart=dateKey(year,month,1);
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const monthEnd=dateKey(year,month,daysInMonth);
+  const monthLabel=calendarCursor.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+  $("#calendar-month-label").textContent=monthLabel;
   const firstDay=new Date(year,month,1);
   const mondayOffset=(firstDay.getDay()+6)%7;
-  const daysInMonth=new Date(year,month+1,0).getDate();
-  const prevMonthDays=new Date(year,month,0).getDate();
   const now=new Date();
   const todayKey=dateKey(now.getFullYear(),now.getMonth(),now.getDate());
-  const eventDates=new Set(data.events.map(e=>e.date));
-  const taskDates=new Set(data.tasks.filter(t=>!t.done&&t.dueDate).map(t=>t.dueDate));
+  const eventCounts=new Map(), taskCounts=new Map();
+  data.events.filter(e=>e.date).forEach(e=>eventCounts.set(e.date,(eventCounts.get(e.date)||0)+1));
+  // Показываем все задачи с дедлайном, включая уже выполненные: это полный обзор месяца.
+  data.tasks.filter(t=>t.dueDate).forEach(t=>taskCounts.set(t.dueDate,(taskCounts.get(t.dueDate)||0)+1));
   const cells=[];
-  for(let i=0;i<42;i++){
-    let day, cellMonth=month, cellYear=year, outside=false;
-    if(i<mondayOffset){day=prevMonthDays-mondayOffset+i+1;outside=true;cellMonth=month-1;if(cellMonth<0){cellMonth=11;cellYear--;}}
-    else if(i>=mondayOffset+daysInMonth){day=i-(mondayOffset+daysInMonth)+1;outside=true;cellMonth=month+1;if(cellMonth>11){cellMonth=0;cellYear++;}}
-    else day=i-mondayOffset+1;
-    const key=dateKey(cellYear,cellMonth,day);
+  for(let day=1;day<=daysInMonth;day++){
+    const key=dateKey(year,month,day);
     const b=document.createElement("button");b.type="button";b.className="calendar-day";
-    if(outside)b.classList.add("outside");
     if(key===todayKey)b.classList.add("today");
     if(key===selectedCalendarDate)b.classList.add("selected");
-    const hasEvent=eventDates.has(key), hasTask=taskDates.has(key);
-    if(hasEvent)b.classList.add("has-event");
-    if(hasTask)b.classList.add("has-task");
     const number=document.createElement("span");number.className="calendar-day-number";number.textContent=day;
     const markers=document.createElement("span");markers.className="calendar-day-markers";
-    if(hasEvent){const dot=document.createElement("i");dot.className="calendar-marker event-marker";markers.append(dot);}
-    if(hasTask){const dot=document.createElement("i");dot.className="calendar-marker task-marker";markers.append(dot);}
+    const eventCount=eventCounts.get(key)||0, taskCount=taskCounts.get(key)||0;
+    if(eventCount){const marker=document.createElement("span");marker.className="calendar-marker-label event-marker";marker.innerHTML=`<i></i><small>${eventCount}</small>`;markers.append(marker);}
+    if(taskCount){const marker=document.createElement("span");marker.className="calendar-marker-label task-marker";marker.innerHTML=`<i></i><small>${taskCount}</small>`;markers.append(marker);}
+    if(!eventCount&&!taskCount){const blank=document.createElement("span");blank.className="calendar-no-marker";blank.textContent="·";markers.append(blank);}
     b.append(number,markers);
-    const eventCount=data.events.filter(e=>e.date===key).length;
-    const taskCount=data.tasks.filter(t=>!t.done&&t.dueDate===key).length;
-    b.setAttribute("aria-label",`${day} ${new Date(cellYear,cellMonth,day).toLocaleDateString("ru-RU",{month:"long"})}. Событий: ${eventCount}, задач: ${taskCount}`);
+    b.setAttribute("aria-label",`${day} ${new Date(year,month,day).toLocaleDateString("ru-RU",{month:"long"})}. Событий: ${eventCount}, задач: ${taskCount}`);
     b.addEventListener("click",()=>{selectedCalendarDate=key;$("#event-date").value=key;renderCalendar();});
     cells.push(b);
   }
+  // Ровно столько пустых ячеек, сколько нужно для выравнивания первого дня недели.
+  for(let i=0;i<mondayOffset;i++){const blank=document.createElement("span");blank.className="calendar-day calendar-blank";blank.setAttribute("aria-hidden","true");cells.unshift(blank);}
   $("#calendar-grid").replaceChildren(...cells);
-  const monthStart=dateKey(year,month,1), monthEnd=dateKey(year,month,daysInMonth);
+
   const monthItems=[
-    ...data.events.filter(e=>e.date>=monthStart&&e.date<=monthEnd).map(e=>({date:e.date,time:e.time||"",node:eventCard(e)})),
-    ...data.tasks.filter(t=>!t.done&&t.dueDate>=monthStart&&t.dueDate<=monthEnd).map(t=>({date:t.dueDate,time:"",node:taskCard(t)}))
+    ...data.events.filter(e=>e.date>=monthStart&&e.date<=monthEnd).map(e=>({date:e.date,time:e.time||"",kind:"event",node:eventCard(e)})),
+    ...data.tasks.filter(t=>t.dueDate&&t.dueDate>=monthStart&&t.dueDate<=monthEnd).map(t=>({date:t.dueDate,time:"",kind:"task",node:taskCard(t)})),
+    ...data.tasks.filter(t=>!t.dueDate).map(t=>({date:"9999-12-31",time:"",kind:"undated",node:taskCard(t)}))
   ].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const agenda=$("#month-agenda");
   if(agenda){
-    if(monthItems.length){
-      const groups=[];let lastDate="";
-      monthItems.forEach(item=>{
-        if(item.date!==lastDate){const heading=document.createElement("h4");heading.className="month-agenda-date";heading.textContent=new Date(item.date+"T00:00:00").toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"});groups.push(heading);lastDate=item.date;}
-        groups.push(item.node);
-      });
-      agenda.replaceChildren(...groups);
-    }else{
-      const empty=document.createElement("p");empty.className="empty-state";empty.textContent="В этом месяце пока нет событий и задач со сроком.";agenda.replaceChildren(empty);
-    }
+    const groups=[];let lastDate="";
+    monthItems.forEach(item=>{
+      if(item.date!==lastDate){
+        const heading=document.createElement("h4");heading.className="month-agenda-date";
+        heading.textContent=item.kind==="undated"?"Задачи без срока":new Date(item.date+"T00:00:00").toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+        groups.push(heading);lastDate=item.date;
+      }
+      groups.push(item.node);
+    });
+    if(!monthItems.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent="В этом месяце пока нет событий и задач с дедлайнами.";groups.push(empty);}
+    agenda.replaceChildren(...groups);
+    const count=$("#month-agenda-count");if(count)count.textContent=String(monthItems.length);
   }
-  const selected=new Date(selectedCalendarDate+"T00:00:00");
-  $("#selected-date-label").textContent=selected.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
-  const dayEvents=data.events.filter(e=>e.date===selectedCalendarDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
-  const dayTasks=data.tasks.filter(t=>!t.done&&t.dueDate===selectedCalendarDate);
+  const selected=selectedCalendarDate;
+  const selectedDate=new Date(selected+"T00:00:00");
+  $("#selected-date-label").textContent=selectedDate.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+  const dayEvents=data.events.filter(e=>e.date===selected).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  const dayTasks=data.tasks.filter(t=>t.dueDate===selected);
   const agendaItems=[...dayEvents.map(eventCard),...dayTasks.map(taskCard)];
   $("#selected-day-events").replaceChildren(...agendaItems);
   $("#selected-day-empty").hidden=agendaItems.length>0;
@@ -434,8 +436,6 @@ document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=
 document.querySelectorAll(".work-tab").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.workScreen)));
 $("#calendar-prev").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar();});
 $("#calendar-next").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar();});
-$("#calendar-expand-toggle").addEventListener("click",()=>{const body=$("#calendar-body"),button=$("#calendar-expand-toggle");const opening=body.hidden;body.hidden=!opening;button.setAttribute("aria-expanded",String(opening));button.innerHTML=opening?'Свернуть календарь <span aria-hidden="true">⌃</span>':'Развернуть календарь <span aria-hidden="true">⌄</span>';});
-$("#month-agenda-toggle").addEventListener("click",()=>{const panel=$("#month-agenda"),button=$("#month-agenda-toggle");const opening=panel.hidden;panel.hidden=!opening;button.setAttribute("aria-expanded",String(opening));button.innerHTML=opening?'Скрыть события месяца <span aria-hidden="true">⌃</span>':'Показать события месяца <span aria-hidden="true">⌄</span>';});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.go)));
 $("#profile-shortcut").addEventListener("click",()=>showScreen("settings"));
 $("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-name").value.trim();save("Настройки сохранены");updateGreeting();});

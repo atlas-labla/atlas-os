@@ -450,3 +450,53 @@ body{
 #calendar-body{overflow:visible}
 .calendar-day{min-height:50px;cursor:pointer;touch-action:manipulation}
 .calendar-day:focus-visible{outline:2px solid #dfc39d;outline-offset:2px}
+
+/* Atlas OS 2.7 — rebuilt monthly planner and consistent warm-stone inputs */
+#monthly-budget{
+  background:#262320!important;
+  border:1px solid #5a4d40!important;
+  color:var(--text)!important;
+  border-radius:14px;
+  box-shadow:none!important;
+}
+#monthly-budget::placeholder{color:#9b8e80;opacity:1}
+#monthly-budget:focus{border-color:#d4b68b!important;box-shadow:0 0 0 2px #d4b68b25!important;outline:none}
+.calendar-intro{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+.calendar-panel{padding:15px}
+.calendar-toolbar{margin-bottom:14px}
+.calendar-toolbar h3{font-size:17px;text-align:center;flex:1;text-transform:capitalize}
+.calendar-arrow{flex:0 0 42px;width:42px;height:42px;background:#393129;color:#dfc39d;border-color:#66533f;border-radius:13px}
+.calendar-weekdays,.calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekdays span{font-size:11px;color:#c2b5a5;padding:8px 0}
+.calendar-day{min-width:0;min-height:61px;padding:6px 1px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;background:#39322b;border:1px solid #51473d;border-radius:11px;color:var(--text);touch-action:manipulation}
+.calendar-day-number{font-size:13px;line-height:1.2;font-weight:750}
+.calendar-day.today{border:1.5px solid #d4b68b;box-shadow:inset 0 0 0 1px #d4b68b35}
+.calendar-day.selected{background:#70583d;border-color:#dfc39d;color:#fff8ed}
+.calendar-day-markers{min-height:13px;display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%}
+.calendar-marker-label{display:inline-flex;align-items:center;gap:2px;padding:2px 3px;border-radius:5px;line-height:1}
+.calendar-marker-label i{display:block;width:5px;height:5px;border-radius:50%;flex:0 0 5px}
+.calendar-marker-label small{font-size:8px;font-weight:800}
+.event-marker{background:#344b50;color:#b9e0e7}
+.event-marker i{background:#91c5d2}
+.task-marker{background:#514333;color:#f1d5a8}
+.task-marker i{background:#e2bd83}
+.calendar-no-marker{font-size:13px;line-height:10px;color:#74695d}
+.calendar-blank{visibility:hidden;pointer-events:none;background:transparent;border-color:transparent}
+.calendar-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:11px;color:var(--muted)}
+.legend-dot{width:8px;height:8px;border-radius:50%;margin:0 1px 0 5px}
+.event-legend{background:#91c5d2}.task-legend{background:#e2bd83}
+.legend-today{width:10px;height:10px;border:1.5px solid #d4b68b;border-radius:3px;margin-left:5px}
+.month-agenda-section .module-head{align-items:center}
+.month-agenda{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.month-agenda-date{font-size:13px;font-weight:800;color:#dfc39d;text-transform:capitalize;margin:13px 2px 1px;padding-bottom:6px;border-bottom:1px solid #51473d}
+.month-agenda-date:first-child{margin-top:3px}
+#month-agenda-count{min-width:27px;text-align:center;padding:5px 8px;border-radius:20px;background:#514333;color:#f1dfc5}
+#selected-day-empty{margin-top:10px}
+@media(max-width:370px){
+  .calendar-panel{padding:12px}
+  .calendar-weekdays,.calendar-grid{gap:3px}
+  .calendar-day{min-height:55px;border-radius:9px}
+  .calendar-day-number{font-size:12px}
+  .calendar-marker-label{padding:2px}
+  .calendar-marker-label small{font-size:7px}
+}
