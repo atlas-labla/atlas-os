@@ -40,7 +40,7 @@ function toast(msg) {
   clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2200);
 }
 function writeVerified(key,value) { const payload=JSON.stringify(value); localStorage.setItem(key,payload); if(localStorage.getItem(key)!==payload) throw new Error(`Storage verification failed: ${key}`); }
-function persistEvents() { writeVerified(EVENTS_STORAGE_KEY,data.events); }
+function persistEvents(events=data.events) { writeVerified(EVENTS_STORAGE_KEY,events); }
 function save(msg) { try { writeVerified(STORAGE_KEY,{...data,events:[]}); render(); if(msg)toast(msg); return true; } catch(err) { console.error("Atlas OS save failed:",err); toast("Не удалось сохранить изменения. Создай резервную копию и проверь память браузера."); return false; } }
 try { if(!localStorage.getItem(EVENTS_STORAGE_KEY)&&data.events.length) persistEvents(); } catch(err) { console.warn("Atlas OS event migration:",err); }
 function formatDate(v) { if(!v)return "Без срока"; return new Date(v+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}); }
@@ -170,16 +170,24 @@ function eventCard(e) {
     const previous=data.events;
     const next=previous.filter(x=>x.id!==e.id);
     if(next.length===previous.length)return;
-    data.events=next;
+    // Сначала отдельно подтверждаем запись. Ошибка отрисовки не должна
+    // маскироваться под ошибку хранилища или откатывать уже записанные данные.
     try {
-      persistEvents();
-      refreshEventViews();
-      toast("Событие удалено");
+      persistEvents(next);
     } catch(err) {
-      data.events=previous;
-      console.error("Atlas OS event delete failed:",err);
-      toast("Не удалось удалить событие. Данные не изменены.");
+      console.error("Atlas OS event delete storage failure:",err);
+      toast("Не удалось удалить событие: браузер не подтвердил запись.");
+      return;
     }
+    data.events=next;
+    try { refreshEventViews(); }
+    catch(err) {
+      console.error("Atlas OS event delete view refresh failure:",err);
+      try { renderCalendar(); } catch(renderErr) { console.error("Calendar redraw failed:",renderErr); }
+      const list=$("#event-list");
+      if(list) list.replaceChildren(...data.events.slice().sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).map(eventCard));
+    }
+    toast("Событие удалено");
   });
   top.append(main,del);card.append(top);return card;
 }
@@ -480,19 +488,26 @@ $("#event-form").addEventListener("submit",e=>{
   const title=$("#event-title").value.trim(),date=$("#event-date").value;
   if(!title||!date){toast("Укажи название и дату события");return;}
   const event={id:uid(),title,date,time:$("#event-time").value||"",description:$("#event-description").value.trim()};
-  const previous=data.events;
-  data.events=[...previous,event];
+  const next=[...data.events,event];
+  // Проверяем только запись в localStorage. Рендер интерфейса выполняется
+  // отдельно: его сбой не должен выдавать ложное сообщение о потере данных.
   try{
-    persistEvents();
+    persistEvents(next);
   }catch(err){
-    data.events=previous;
-    console.error("Atlas OS event save failed:",err);
-    toast("Не удалось сохранить событие. Проверь свободное место браузера.");
+    console.error("Atlas OS event save storage failure:",err);
+    toast("Браузер не подтвердил сохранение события. Данные формы оставлены.");
     return;
   }
+  data.events=next;
   selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");
   e.target.reset();e.target.hidden=true;
-  refreshEventViews();
+  try { refreshEventViews(); }
+  catch(err) {
+    console.error("Atlas OS event save view refresh failure:",err);
+    try { renderCalendar(); } catch(renderErr) { console.error("Calendar redraw failed:",renderErr); }
+    const list=$("#event-list");
+    if(list) list.replaceChildren(...data.events.slice().sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).map(eventCard));
+  }
   toast("Событие сохранено");
 });
 $("#export-data").addEventListener("click",()=>{
