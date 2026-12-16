@@ -1,8 +1,176 @@
-const KEY='atlas-os-v1';const $=s=>document.querySelector(s);let state=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY))||{};return{tasks:Array.isArray(d.tasks)?d.tasks.map(t=>({...t,priority:t.priority||'normal',category:t.category||'Личное',dueDate:t.dueDate||''})):[],notes:Array.isArray(d.notes)?d.notes:[],settings:d.settings||{name:''}}}catch{return{tasks:[],notes:[],settings:{name:''}}}})();let filter='all',editing=null;
-function save(msg){localStorage.setItem(KEY,JSON.stringify(state));render();if(msg)toast(msg)}function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2000)}function id(){return crypto.randomUUID()}function date(s){return s?new Date(s+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'Без срока'}
-function taskRow(t){const li=document.createElement('li');li.className='task-item'+(t.done?' done':'');const c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.onchange=()=>{t.done=c.checked;save('Статус обновлён')};const s=document.createElement('span');s.className='task-title';s.textContent=t.text;const x=document.createElement('button');x.className='delete';x.textContent='×';x.onclick=()=>{state.tasks=state.tasks.filter(a=>a.id!==t.id);save('Задача удалена')};li.append(c,s,x);return li}
-function taskCard(t){const a=document.createElement('article');a.className='task-card'+(t.done?' done':'');const top=document.createElement('div');top.className='task-top';const c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.onchange=()=>{t.done=c.checked;save('Статус обновлён')};const main=document.createElement('div');main.className='task-main';const title=document.createElement('div');title.className='task-title';title.textContent=t.text;const meta=document.createElement('div');meta.className='meta';const p=document.createElement('span');p.className='priority '+t.priority;p.textContent=t.priority==='high'?'Высокий приоритет':t.priority==='low'?'Низкий приоритет':'Обычный';const cat=document.createElement('span');cat.textContent=t.category;const due=document.createElement('span');due.textContent=date(t.dueDate);if(t.dueDate&&!t.done&&t.dueDate<new Date().toISOString().slice(0,10)){due.className='overdue';due.textContent+=' · просрочено'}meta.append(p,cat,due);main.append(title,meta);const del=document.createElement('button');del.className='delete';del.textContent='×';del.onclick=()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);save('Задача удалена')};top.append(c,main,del);a.append(top);return a}
-function noteCard(n,compact=false){const a=document.createElement('article');a.className='note-card';const top=document.createElement('div');top.className='note-top';const main=document.createElement('div');main.className='note-main';const body=document.createElement('div');body.className='note-body';body.textContent=n.text;const time=document.createElement('time');time.textContent=new Date(n.createdAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});main.append(body,time);top.append(main);if(!compact){const actions=document.createElement('div');actions.className='note-actions';const edit=document.createElement('button');edit.textContent='✎';edit.setAttribute('aria-label','Редактировать');edit.onclick=()=>{editing=n.id;$('#note-text').value=n.text;$('#note-label').childNodes[0].textContent='Редактирование заметки';$('#note-save').textContent='Сохранить изменения';$('#cancel-edit').hidden=false;show('notes');$('#note-text').focus()};const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Удалить');del.onclick=()=>{state.notes=state.notes.filter(x=>x.id!==n.id);if(editing===n.id)resetEditor();save('Заметка удалена')};actions.append(edit,del);top.append(actions)}a.append(top);return a}
-function render(){const done=state.tasks.filter(t=>t.done).length;$('#task-count').textContent=`${done}/${state.tasks.length}`;$('#task-hint').textContent=state.tasks.length?`Осталось: ${state.tasks.length-done}`:'Начни с небольшой цели';$('#note-count').textContent=state.notes.length;const ht=state.tasks.slice(0,4).map(taskRow);$('#home-tasks').replaceChildren(...ht);$('#home-task-empty').hidden=!!ht.length;const hn=state.notes.slice(0,2).map(n=>noteCard(n,true));$('#home-notes').replaceChildren(...hn);$('#home-note-empty').hidden=!!hn.length;const ts=state.tasks.filter(t=>filter==='all'||(filter==='active'?!t.done:t.done));$('#task-cards').replaceChildren(...ts.map(taskCard));$('#task-empty').hidden=!!ts.length;const q=$('#search').value.trim().toLowerCase();const ns=state.notes.filter(n=>n.text.toLowerCase().includes(q));$('#note-cards').replaceChildren(...ns.map(n=>noteCard(n)));$('#note-empty').hidden=!!ns.length;$('#note-empty').textContent=q?'Ничего не найдено.':'Заметок пока нет.'}
-function show(name){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));window.scrollTo({top:0,behavior:'smooth'})}function resetEditor(){editing=null;$('#note-text').value='';$('#note-label').childNodes[0].textContent='Новая заметка';$('#note-save').textContent='Сохранить';$('#cancel-edit').hidden=true}
-$('#quick-task').onsubmit=e=>{e.preventDefault();const v=$('#quick-task-text').value.trim();if(!v)return;state.tasks.unshift({id:id(),text:v,done:false,priority:'normal',category:'Личное',dueDate:''});e.target.reset();save('Задача добавлена')};$('#task-form').onsubmit=e=>{e.preventDefault();const v=$('#task-text').value.trim();if(!v)return;state.tasks.unshift({id:id(),text:v,done:false,priority:$('#priority').value,category:$('#category').value,dueDate:$('#due').value});e.target.reset();save('Задача добавлена')};$('#quick-note').onsubmit=e=>{e.preventDefault();const v=$('#quick-note-text').value.trim();if(!v)return;state.notes.unshift({id:id(),text:v,createdAt:Date.now()});e.target.reset();save('Заметка сохранена')};$('#note-form').onsubmit=e=>{e.preventDefault();const v=$('#note-text').value.trim();if(!v)return;if(editing){const n=state.notes.find(x=>x.id===editing);if(n)n.text=v;resetEditor();save('Изменения сохранены')}else{state.notes.unshift({id:id(),text:v,createdAt:Date.now()});$('#note-text').value='';save('Заметка сохранена')}};$('#cancel-edit').onclick=resetEditor;$('#search').oninput=render;document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('chosen',x===b));render()});document.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>show(b.dataset.screen));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));$('#profile').onclick=()=>show('settings');$('#user-name').value=state.settings.name||'';function greeting(){const n=state.settings.name;$('#greeting').textContent=n?`С возвращением, ${n}.`:'Добро пожаловать.'}$('#save-settings').onclick=()=>{state.settings.name=$('#user-name').value.trim();save('Настройки сохранены');greeting()};$('#export').onclick=()=>{const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='atlas-os-backup.json';a.click();URL.revokeObjectURL(u);toast('Резервная копия подготовлена')};$('#today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});greeting();render();if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+const STORAGE_KEY = "atlas-os-v1";
+const $ = s => document.querySelector(s);
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+
+function loadData() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    return {
+      tasks: Array.isArray(s.tasks) ? s.tasks.map(t => ({id:t.id||uid(),text:t.text||"",done:!!t.done,priority:t.priority||"normal",category:t.category||"Личное",dueDate:t.dueDate||""})) : [],
+      notes: Array.isArray(s.notes) ? s.notes.map(n => ({id:n.id||uid(),text:n.text||"",createdAt:n.createdAt||Date.now()})) : [],
+      settings: {name:s.settings?.name||""},
+      projects: Array.isArray(s.projects) ? s.projects : [],
+      events: Array.isArray(s.events) ? s.events : []
+    };
+  } catch { return {tasks:[],notes:[],settings:{name:""},projects:[],events:[]}; }
+}
+let data = loadData(), currentFilter = "all", editingNoteId = null;
+function toast(msg) {
+  const el=$("#toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2200);
+}
+function save(msg) { localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); render(); if(msg)toast(msg); }
+function formatDate(v) { if(!v)return "Без срока"; return new Date(v+"T00:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}); }
+function safeDate(v) { return v ? new Date(v+"T00:00:00") : null; }
+
+function taskRow(t) {
+  const li=document.createElement("li"); li.className=`task-item ${t.done?"done":""}`;
+  const c=document.createElement("input"); c.type="checkbox"; c.checked=t.done; c.setAttribute("aria-label","Отметить задачу");
+  c.addEventListener("change",()=>{t.done=c.checked;save("Статус задачи обновлён");});
+  const s=document.createElement("span"); s.className="task-title"; s.textContent=t.text;
+  const d=document.createElement("button"); d.className="delete-button"; d.textContent="×"; d.setAttribute("aria-label","Удалить задачу");
+  d.addEventListener("click",()=>{data.tasks=data.tasks.filter(x=>x.id!==t.id);save("Задача удалена");});
+  li.append(c,s,d); return li;
+}
+function taskCard(t) {
+  const card=document.createElement("article"); card.className=`task-card ${t.done?"done":""}`;
+  const top=document.createElement("div"); top.className="task-card-top";
+  const c=document.createElement("input"); c.type="checkbox"; c.checked=t.done;
+  c.addEventListener("change",()=>{t.done=c.checked;save("Статус задачи обновлён");});
+  const main=document.createElement("div"); main.className="task-card-main";
+  const title=document.createElement("div"); title.className="task-card-title"; title.textContent=t.text;
+  const meta=document.createElement("div"); meta.className="task-meta";
+  const p=document.createElement("span"); p.className=`priority ${t.priority}`; p.textContent=t.priority==="high"?"Высокий приоритет":t.priority==="low"?"Низкий приоритет":"Обычный";
+  const cat=document.createElement("span"); cat.textContent=t.category;
+  const due=document.createElement("span"); due.className="due"; due.textContent=formatDate(t.dueDate);
+  if(t.dueDate&&!t.done&&t.dueDate<new Date().toISOString().slice(0,10)){due.classList.add("overdue");due.textContent+=" · просрочено";}
+  meta.append(p,cat,due); main.append(title,meta);
+  const del=document.createElement("button"); del.className="icon-button"; del.textContent="×"; del.setAttribute("aria-label","Удалить задачу");
+  del.addEventListener("click",()=>{data.tasks=data.tasks.filter(x=>x.id!==t.id);save("Задача удалена");});
+  top.append(c,main,del); card.append(top); return card;
+}
+function noteCard(n, compact=false) {
+  const card=document.createElement("article"); card.className="note-card";
+  const top=document.createElement("div"); top.className="note-card-top";
+  const main=document.createElement("div"); main.className="note-card-main";
+  const body=document.createElement("div"); body.className="note-card-body"; body.textContent=n.text;
+  const time=document.createElement("time"); time.textContent=new Date(n.createdAt).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  main.append(body,time); top.append(main);
+  if(!compact){
+    const actions=document.createElement("div"); actions.className="note-card-actions";
+    const edit=document.createElement("button"); edit.className="icon-button"; edit.textContent="✎"; edit.setAttribute("aria-label","Редактировать заметку");
+    edit.addEventListener("click",()=>{editingNoteId=n.id;$("#note-input").value=n.text;$("#note-editor-label").firstChild.textContent="Редактирование заметки";$("#note-submit").textContent="Сохранить изменения";$("#cancel-note-edit").hidden=false;showScreen("notes");$("#note-input").focus();});
+    const del=document.createElement("button"); del.className="icon-button"; del.textContent="×"; del.setAttribute("aria-label","Удалить заметку");
+    del.addEventListener("click",()=>{data.notes=data.notes.filter(x=>x.id!==n.id);if(editingNoteId===n.id)resetNote();save("Заметка удалена");});
+    actions.append(edit,del);top.append(actions);
+  }
+  card.append(top);return card;
+}
+function projectCard(p) {
+  const card=document.createElement("article");card.className="project-card";
+  const top=document.createElement("div");top.className="project-card-top";
+  const main=document.createElement("div");main.className="project-main";
+  const title=document.createElement("div");title.className="project-title";title.textContent=p.name;
+  const desc=document.createElement("div");desc.className="project-description";desc.textContent=p.description||"Описание не добавлено.";
+  main.append(title,desc);
+  const status=document.createElement("button");status.className=`project-status ${p.done?"done":""}`;status.textContent=p.done?"Завершён":"В работе";
+  status.addEventListener("click",()=>{p.done=!p.done;save("Статус проекта обновлён");});
+  const del=document.createElement("button");del.className="icon-button";del.textContent="×";del.setAttribute("aria-label","Удалить проект");
+  del.addEventListener("click",()=>{data.projects=data.projects.filter(x=>x.id!==p.id);save("Проект удалён");});
+  top.append(main,status,del);card.append(top);return card;
+}
+function eventCard(e) {
+  const card=document.createElement("article");card.className="event-card";
+  const top=document.createElement("div");top.className="event-card-top";
+  const main=document.createElement("div");main.className="event-main";
+  const title=document.createElement("div");title.className="event-title";title.textContent=e.title;
+  const date=document.createElement("div");date.className="event-date-label";date.textContent=`${formatDate(e.date)}${e.time?" · "+e.time:""}`;
+  const desc=document.createElement("div");desc.className="project-description";desc.textContent=e.description||"";
+  main.append(title,date);if(e.description)main.append(desc);
+  const del=document.createElement("button");del.className="icon-button";del.textContent="×";del.setAttribute("aria-label","Удалить событие");
+  del.addEventListener("click",()=>{data.events=data.events.filter(x=>x.id!==e.id);save("Событие удалено");});
+  top.append(main,del);card.append(top);return card;
+}
+function render() {
+  const done=data.tasks.filter(t=>t.done).length;
+  $("#home-task-count").textContent=`${done}/${data.tasks.length}`;
+  $("#home-task-hint").textContent=data.tasks.length?`Осталось: ${data.tasks.length-done}`:"Начни с небольшой цели";
+  $("#home-note-count").textContent=data.notes.length;
+  $("#home-task-list").replaceChildren(...data.tasks.slice(0,3).map(taskRow));
+  $("#home-note-list").replaceChildren(...data.notes.slice(0,2).map(n=>noteCard(n,true)));
+  $("#home-empty-tasks").hidden=data.tasks.length>0;$("#home-empty-notes").hidden=data.notes.length>0;
+
+  const tasks=data.tasks.filter(t=>currentFilter==="all"||(currentFilter==="active"?!t.done:t.done));
+  $("#task-screen-list").replaceChildren(...tasks.map(taskCard));$("#task-screen-empty").hidden=tasks.length>0;
+
+  const q=$("#note-search").value.trim().toLowerCase();
+  const notes=data.notes.filter(n=>n.text.toLowerCase().includes(q));
+  $("#note-screen-list").replaceChildren(...notes.map(n=>noteCard(n)));
+  $("#note-screen-empty").hidden=notes.length>0;
+  $("#note-screen-empty").textContent=q?"По запросу ничего не найдено.":"Заметок пока нет.";
+
+  const upcoming=data.tasks.filter(t=>!t.done&&t.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,3);
+  $("#upcoming-tasks").replaceChildren(...upcoming.map(t=>{
+    const card=document.createElement("div");card.className="upcoming-card";
+    const dt=safeDate(t.dueDate);const date=document.createElement("div");date.className="date-block";
+    const day=document.createElement("strong");day.textContent=dt.toLocaleDateString("ru-RU",{day:"2-digit"});
+    const month=document.createElement("small");month.textContent=dt.toLocaleDateString("ru-RU",{month:"short"});date.append(day,month);
+    const main=document.createElement("div");main.style.flex="1";main.style.minWidth="0";
+    const title=document.createElement("div");title.className="upcoming-title";title.textContent=t.text;
+    const sub=document.createElement("div");sub.className="upcoming-sub";sub.textContent=`${t.category} · ${t.priority==="high"?"Высокий приоритет":t.priority==="low"?"Низкий приоритет":"Обычный"}`;
+    main.append(title,sub);card.append(date,main);return card;
+  }));
+  $("#upcoming-empty").hidden=upcoming.length>0;
+  $("#home-project-count").textContent=`${data.projects.length} проектов`;
+  $("#home-event-count").textContent=`${data.events.length} событий`;
+  $("#project-list").replaceChildren(...data.projects.map(projectCard));$("#project-empty").hidden=data.projects.length>0;
+  const events=[...data.events].sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+  $("#event-list").replaceChildren(...events.map(eventCard));$("#event-empty").hidden=events.length>0;
+}
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===`screen-${name}`));
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.screen===name));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function resetNote(){editingNoteId=null;$("#note-input").value="";$("#note-editor-label").firstChild.textContent="Новая заметка";$("#note-submit").textContent="Сохранить";$("#cancel-note-edit").hidden=true;}
+
+$("#quick-task-form").addEventListener("submit",e=>{e.preventDefault();const i=$("#quick-task-input"),text=i.value.trim();if(!text)return;data.tasks.unshift({id:uid(),text,done:false,priority:"normal",category:"Личное",dueDate:""});i.value="";save("Задача добавлена");});
+$("#task-form").addEventListener("submit",e=>{e.preventDefault();const text=$("#task-input").value.trim();if(!text)return;data.tasks.unshift({id:uid(),text,done:false,priority:$("#task-priority").value,category:$("#task-category").value,dueDate:$("#task-date").value});e.target.reset();save("Новая задача добавлена");});
+$("#quick-note-form").addEventListener("submit",e=>{e.preventDefault();const i=$("#quick-note-input"),text=i.value.trim();if(!text)return;data.notes.unshift({id:uid(),text,createdAt:Date.now()});i.value="";save("Заметка сохранена");});
+$("#note-form").addEventListener("submit",e=>{e.preventDefault();const text=$("#note-input").value.trim();if(!text)return;if(editingNoteId){const n=data.notes.find(x=>x.id===editingNoteId);if(n)n.text=text;resetNote();save("Изменения сохранены");}else{data.notes.unshift({id:uid(),text,createdAt:Date.now()});$("#note-input").value="";save("Заметка сохранена");}});
+$("#cancel-note-edit").addEventListener("click",resetNote);
+$("#note-search").addEventListener("input",render);
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{currentFilter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("selected",x===b));render();}));
+document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.screen)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.go)));
+$("#profile-shortcut").addEventListener("click",()=>showScreen("settings"));
+$("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-name").value.trim();save("Настройки сохранены");updateGreeting();});
+function updateGreeting(){$("#greeting").textContent=data.settings.name?`С возвращением, ${data.settings.name}.`:"Добро пожаловать.";}
+$("#project-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#project-name").value.trim();if(!name)return;data.projects.unshift({id:uid(),name,description:$("#project-description").value.trim(),done:false,createdAt:Date.now()});e.target.reset();save("Проект создан");});
+$("#event-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#event-title").value.trim(),date=$("#event-date").value;if(!title||!date)return;data.events.push({id:uid(),title,date,time:$("#event-time").value,description:$("#event-description").value.trim()});e.target.reset();save("Событие добавлено");});
+$("#export-data").addEventListener("click",()=>{
+  const backup={format:"atlas-os-backup",version:1,exportedAt:new Date().toISOString(),data};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`atlas-os-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast("Резервная копия подготовлена");
+});
+$("#import-data-button").addEventListener("click",()=>$("#import-data-input").click());
+$("#import-data-input").addEventListener("change",async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const parsed=JSON.parse(await file.text());const incoming=parsed.data||parsed;
+    if(!incoming||!Array.isArray(incoming.tasks)||!Array.isArray(incoming.notes))throw new Error("Некорректный формат резервной копии");
+    if(!confirm("Восстановление заменит текущие задачи, заметки, проекты и события. Продолжить?")){e.target.value="";return;}
+    data={
+      tasks:incoming.tasks.map(t=>({id:t.id||uid(),text:String(t.text||""),done:!!t.done,priority:t.priority||"normal",category:t.category||"Личное",dueDate:t.dueDate||""})),
+      notes:incoming.notes.map(n=>({id:n.id||uid(),text:String(n.text||""),createdAt:n.createdAt||Date.now()})),
+      settings:{name:incoming.settings?.name||""},
+      projects:Array.isArray(incoming.projects)?incoming.projects:[],
+      events:Array.isArray(incoming.events)?incoming.events:[]
+    };
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));$("#user-name").value=data.settings.name;updateGreeting();render();toast("Резервная копия восстановлена");
+  }catch(err){alert("Не удалось восстановить файл: "+err.message);}
+  e.target.value="";
+});
+const now=new Date();$("#today").textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("#user-name").value=data.settings.name;updateGreeting();render();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.log("SW:",err)));

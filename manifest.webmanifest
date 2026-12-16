@@ -1,1 +1,11 @@
-{"name":"Atlas OS","short_name":"Atlas OS","description":"Личная цифровая система","start_url":"./","scope":"./","display":"standalone","background_color":"#101116","theme_color":"#101116","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name":"Atlas OS",
+  "short_name":"Atlas OS",
+  "description":"Личная цифровая система",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#171923",
+  "theme_color":"#171923",
+  "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
