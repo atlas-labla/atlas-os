@@ -34,3 +34,23 @@ button,input,textarea,select{font:inherit}.app-shell{max-width:680px;margin:0 au
 .legend-dot{width:6px;height:6px;border-radius:50%;background:#c6b4ff;margin-left:3px}
 .legend-today{width:9px;height:9px;border:1px solid #b9a2ff;border-radius:3px;margin-left:8px}
 @media(max-width:370px){.calendar-weekdays,.calendar-grid{gap:3px}.calendar-day{min-height:35px}}
+
+/* Projects 2.0 */
+.project-card-expanded{padding:14px}
+.project-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;align-items:center}
+.project-deadline{font-size:9px;color:var(--muted)}
+.project-progress-wrap{margin-top:14px}
+.project-progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:9px;margin-bottom:6px}
+.project-progress-head b{color:var(--accent);font-size:10px}
+.project-progress-track{height:7px;border-radius:20px;background:#171a25;overflow:hidden;border:1px solid #454a5d}
+.project-progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#8060d1,#c4adff);transition:width .2s}
+.subtask-heading{font-size:10px;font-weight:800;color:#d8d3e8;margin:14px 0 7px}
+.subtask-list{display:flex;flex-direction:column;gap:2px}
+.subtask-row{display:flex;align-items:center;gap:8px;padding:7px 1px;border-bottom:1px solid #3a3f50;font-size:10px;color:var(--text)}
+.subtask-row input{accent-color:var(--accent2);width:16px;height:16px;flex:0 0 auto}
+.subtask-row span{flex:1;overflow-wrap:anywhere}
+.subtask-row.done span{text-decoration:line-through;color:var(--muted)}
+.subtask-add{display:flex;gap:7px;margin-top:10px}
+.subtask-add input{min-width:0;flex:1;background:var(--input);border:1px solid #454a5d;border-radius:10px;padding:10px;color:var(--text);font:inherit;font-size:10px}
+.subtask-add button{white-space:nowrap}
+.linked-task{font-size:10px;color:var(--muted);padding:4px 0 0 2px}

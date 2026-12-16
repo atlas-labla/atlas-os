@@ -67,6 +67,7 @@
         <label>Приоритет<select id="task-priority"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select></label>
         <label>Категория<select id="task-category"><option>Личное</option><option>Работа</option><option>Обучение</option><option>Здоровье</option><option>Покупки</option><option>Проект</option></select></label>
       </div>
+      <label>Проект<select id="task-project"><option value="">Без проекта</option></select></label>
       <label>Срок выполнения<input id="task-date" type="date"></label>
       <button class="primary-button full-button" type="submit">Добавить задачу</button>
     </form>
@@ -93,9 +94,18 @@
     <form id="project-form" class="stack-form">
       <label>Название проекта<input id="project-name" maxlength="80" placeholder="Например, Atlas OS 2.0" required></label>
       <label>Краткое описание<textarea id="project-description" rows="2" maxlength="300" placeholder="Какого результата хочешь достичь?"></textarea></label>
+      <div class="form-grid">
+        <label>Приоритет<select id="project-priority"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select></label>
+        <label>Дедлайн<input id="project-deadline" type="date"></label>
+      </div>
       <button class="primary-button full-button" type="submit">Создать проект</button>
     </form>
   </section>
+  <div class="filter-row project-filter-row">
+    <button class="filter-chip selected" data-project-filter="active">Активные</button>
+    <button class="filter-chip" data-project-filter="archived">Архив</button>
+    <button class="filter-chip" data-project-filter="all">Все</button>
+  </div>
   <div id="project-list" class="project-list"></div><p id="project-empty" class="empty-state">Пока проектов нет. Создай первый.</p>
 </section>
 
