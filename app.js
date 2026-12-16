@@ -166,6 +166,7 @@ function renderCalendar() {
   const prevMonthDays=new Date(year,month,0).getDate();
   const todayKey=new Date().toISOString().slice(0,10);
   const eventDates=new Set(data.events.map(e=>e.date));
+  const taskDates=new Set(data.tasks.filter(t=>!t.done&&t.dueDate).map(t=>t.dueDate));
   const cells=[];
   for(let i=0;i<42;i++){
     let day, cellMonth=month, cellYear=year, outside=false;
@@ -177,8 +178,17 @@ function renderCalendar() {
     if(outside)b.classList.add("outside");
     if(key===todayKey)b.classList.add("today");
     if(key===selectedCalendarDate)b.classList.add("selected");
-    if(eventDates.has(key))b.classList.add("has-event");
-    b.textContent=day;b.setAttribute("aria-label",`${day} ${new Date(cellYear,cellMonth,day).toLocaleDateString("ru-RU",{month:"long"})}`);
+    const hasEvent=eventDates.has(key), hasTask=taskDates.has(key);
+    if(hasEvent)b.classList.add("has-event");
+    if(hasTask)b.classList.add("has-task");
+    const number=document.createElement("span");number.className="calendar-day-number";number.textContent=day;
+    const markers=document.createElement("span");markers.className="calendar-day-markers";
+    if(hasEvent){const dot=document.createElement("i");dot.className="calendar-marker event-marker";markers.append(dot);}
+    if(hasTask){const dot=document.createElement("i");dot.className="calendar-marker task-marker";markers.append(dot);}
+    b.append(number,markers);
+    const eventCount=data.events.filter(e=>e.date===key).length;
+    const taskCount=data.tasks.filter(t=>!t.done&&t.dueDate===key).length;
+    b.setAttribute("aria-label",`${day} ${new Date(cellYear,cellMonth,day).toLocaleDateString("ru-RU",{month:"long"})}. Событий: ${eventCount}, задач: ${taskCount}`);
     b.addEventListener("click",()=>{selectedCalendarDate=key;$("#event-date").value=key;renderCalendar();});
     cells.push(b);
   }
@@ -186,8 +196,11 @@ function renderCalendar() {
   const selected=new Date(selectedCalendarDate+"T00:00:00");
   $("#selected-date-label").textContent=selected.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
   const dayEvents=data.events.filter(e=>e.date===selectedCalendarDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
-  $("#selected-day-events").replaceChildren(...dayEvents.map(eventCard));
-  $("#selected-day-empty").hidden=dayEvents.length>0;
+  const dayTasks=data.tasks.filter(t=>!t.done&&t.dueDate===selectedCalendarDate);
+  const agendaItems=[...dayEvents.map(eventCard),...dayTasks.map(taskCard)];
+  $("#selected-day-events").replaceChildren(...agendaItems);
+  $("#selected-day-empty").hidden=agendaItems.length>0;
+  $("#selected-day-empty").textContent="На эту дату событий и задач нет.";
 }
 
 function rubles(value) {

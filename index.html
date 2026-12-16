@@ -148,7 +148,7 @@
 </section>
 
 <section class="screen" id="screen-calendar">
-  <div class="section-head"><div><p class="eyebrow">SCHEDULE</p><h2>Календарь</h2></div></div>
+  <div class="section-head"><div><p class="eyebrow">MONTH OVERVIEW</p><h2>План месяца</h2></div></div>
   <section class="panel module calendar-panel">
     <div class="calendar-toolbar">
       <button class="calendar-arrow" id="calendar-prev" type="button" aria-label="Предыдущий месяц">‹</button>
@@ -159,10 +159,10 @@
       <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
     </div>
     <div id="calendar-grid" class="calendar-grid" aria-label="Дни месяца"></div>
-    <div class="calendar-legend"><span class="legend-dot"></span> Есть события <span class="legend-today"></span> Сегодня</div>
+    <div class="calendar-legend"><span class="legend-dot event-legend"></span> Событие <span class="legend-dot task-legend"></span> Задача <span class="legend-today"></span> Сегодня</div>
   </section>
   <section class="panel module">
-    <div class="module-head"><div><p class="eyebrow">SELECTED DAY</p><h3 id="selected-date-label">События на выбранную дату</h3></div></div>
+    <div class="module-head"><div><p class="eyebrow">DAILY AGENDA</p><h3 id="selected-date-label">План на выбранную дату</h3></div></div>
     <div id="selected-day-events" class="event-list"></div>
     <p id="selected-day-empty" class="empty-state">На эту дату событий нет.</p>
   </section>
@@ -305,7 +305,7 @@
     </div>
     <p class="tiny-warning">Импорт заменит текущие данные данными из резервной копии. Перед импортом рекомендуется сначала экспортировать текущую версию.</p>
   </section>
-  <p class="settings-version">Atlas OS · версия 2.3</p>
+  <p class="settings-version">Atlas OS · версия 2.4</p>
 </section>
 </main>
 
@@ -313,7 +313,7 @@
 <nav class="bottom-nav" aria-label="Основные разделы">
   <button class="nav-item active" data-bottom-screen="home"><span>⌂</span><small>Главная</small></button>
   <button class="nav-item" data-bottom-screen="tasks"><span>▤</span><small>Работа</small></button>
-  <button class="nav-item" data-bottom-screen="calendar"><span>▦</span><small>Календарь</small></button>
+  <button class="nav-item" data-bottom-screen="calendar"><span>▦</span><small>План</small></button>
   <button class="nav-item" data-bottom-screen="finance"><span>₽</span><small>Финансы</small></button>
   <button class="nav-item" data-bottom-screen="habits"><span>◷</span><small>Ритм</small></button>
 </nav>

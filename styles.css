@@ -347,3 +347,33 @@ input[type="search"]:focus{
 .module-tile:nth-child(4) span{color:#c4a8d8}
 .stat-icon,.module-tile span,.nav-item span{ text-shadow:0 0 14px currentColor; }
 .nav-item.active{background:linear-gradient(180deg,#435b50,#354a41)}
+
+
+/* Atlas OS 2.4 — clearer typography and month-at-a-glance agenda */
+.eyebrow{font-size:10px;letter-spacing:1.7px}
+.muted{font-size:12px}
+.stat-label,.stat-card small{font-size:11px}
+.module-head h3,.module h3{font-size:16px}
+.stack-form label{font-size:12px}
+.entry-row input,.stack-form input,.stack-form textarea,.stack-form select,.note-form textarea,.search-box input{font-size:13px}
+.task-item{font-size:13px}
+.empty-state{font-size:12px;line-height:1.5}
+.task-card-title,.project-title,.event-title{font-size:13px}
+.task-meta,.note-meta,.note-card time,.project-deadline,.event-date-label,.upcoming-sub{font-size:10px}
+.note-card-body,.project-description{font-size:12px;line-height:1.55}
+.calendar-toolbar h3{font-size:16px}
+.calendar-weekdays span{font-size:11px;padding:7px 0}
+.calendar-weekdays,.calendar-grid{gap:6px}
+.calendar-day{min-height:48px;padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:650}
+.calendar-day-number{line-height:1.15}
+.calendar-day-markers{height:6px;display:flex;align-items:center;justify-content:center;gap:3px}
+.calendar-marker{display:block;width:5px;height:5px;border-radius:50%}
+.event-marker{background:#91c5d2;box-shadow:0 0 7px #91c5d255}
+.task-marker{background:#e2bd83;box-shadow:0 0 7px #e2bd8355}
+.calendar-day.selected .calendar-marker{outline:1px solid #ffffff80;outline-offset:1px}
+.calendar-legend{font-size:11px;gap:8px}
+.legend-dot{width:7px;height:7px;margin-left:3px}
+.event-legend{background:#91c5d2}
+.task-legend{background:#e2bd83}
+.legend-today{width:10px;height:10px}
+@media(max-width:370px){.calendar-day{min-height:43px}.calendar-weekdays,.calendar-grid{gap:4px}}

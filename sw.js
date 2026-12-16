@@ -1,4 +1,4 @@
-const CACHE_NAME = "atlas-os-cache-v2-3";
+const CACHE_NAME = "atlas-os-cache-v2-4";
 const FILES = ["./","./index.html","./styles.css","./app.js","./finance-habits.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)));
