@@ -33,7 +33,7 @@ function loadData() {
 let data = loadData(), currentFilter = "all", editingNoteId = null, currentProjectFilter = "active", currentFinanceFilter = "all";
 let analyticsMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let calendarCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-let selectedCalendarDate = dateKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+let selectedCalendarDate = calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
 function toast(msg) {
   const el=$("#toast"); el.textContent=msg; el.classList.add("show");
   clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2200);
@@ -154,27 +154,27 @@ function eventCard(e) {
   del.addEventListener("click",()=>{data.events=data.events.filter(x=>x.id!==e.id);save("Событие удалено");});
   top.append(main,del);card.append(top);return card;
 }
-function dateKey(year, month, day) {
+function calendarKey(year, month, day) {
   return `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
 }
 function renderCalendar() {
   const year=calendarCursor.getFullYear(), month=calendarCursor.getMonth();
-  const monthStart=dateKey(year,month,1);
+  const monthStart=calendarKey(year,month,1);
   const daysInMonth=new Date(year,month+1,0).getDate();
-  const monthEnd=dateKey(year,month,daysInMonth);
+  const monthEnd=calendarKey(year,month,daysInMonth);
   const monthLabel=calendarCursor.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
   $("#calendar-month-label").textContent=monthLabel;
   const firstDay=new Date(year,month,1);
   const mondayOffset=(firstDay.getDay()+6)%7;
   const now=new Date();
-  const todayKey=dateKey(now.getFullYear(),now.getMonth(),now.getDate());
+  const todayKey=calendarKey(now.getFullYear(),now.getMonth(),now.getDate());
   const eventCounts=new Map(), taskCounts=new Map();
   data.events.filter(e=>e.date).forEach(e=>eventCounts.set(e.date,(eventCounts.get(e.date)||0)+1));
   // Показываем все задачи с дедлайном, включая уже выполненные: это полный обзор месяца.
   data.tasks.filter(t=>t.dueDate).forEach(t=>taskCounts.set(t.dueDate,(taskCounts.get(t.dueDate)||0)+1));
   const cells=[];
   for(let day=1;day<=daysInMonth;day++){
-    const key=dateKey(year,month,day);
+    const key=calendarKey(year,month,day);
     const b=document.createElement("button");b.type="button";b.className="calendar-day";
     if(key===todayKey)b.classList.add("today");
     if(key===selectedCalendarDate)b.classList.add("selected");
@@ -441,7 +441,7 @@ $("#profile-shortcut").addEventListener("click",()=>showScreen("settings"));
 $("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-name").value.trim();save("Настройки сохранены");updateGreeting();});
 function updateGreeting(){$("#greeting").textContent=data.settings.name?`С возвращением, ${data.settings.name}.`:"Добро пожаловать.";}
 
-$("#transaction-date").value=dateKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+$("#transaction-date").value=calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
 $("#project-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#project-name").value.trim();if(!name)return;data.projects.unshift({id:uid(),name,description:$("#project-description").value.trim(),done:false,archived:false,priority:$("#project-priority").value,deadline:$("#project-deadline").value,subtasks:[],createdAt:Date.now()});e.target.reset();save("Проект создан");});
 $("#event-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#event-title").value.trim(),date=$("#event-date").value;if(!title||!date)return;data.events.push({id:uid(),title,date,time:$("#event-time").value,description:$("#event-description").value.trim()});selectedCalendarDate=date;calendarCursor=new Date(date+"T00:00:00");e.target.reset();save("Событие добавлено");});
 $("#export-data").addEventListener("click",()=>{
