@@ -26,13 +26,13 @@
 <div class="app-shell">
 <header class="topbar" id="top">
   <div><div class="eyebrow">PERSONAL SYSTEM</div><h1>Atlas <span>OS</span></h1></div>
-  <button class="avatar" id="profile-shortcut" aria-label="Настройки профиля">A</button>
+  <button class="avatar" id="profile-shortcut" aria-label="Открыть профиль и настройки"><span id="profile-initial">A</span><img id="profile-avatar-image" alt="" hidden></button>
 </header>
 
 <main>
 <section class="welcome panel">
   <div class="welcome-copy"><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h2 id="greeting">Добро пожаловать.</h2><p class="muted" id="today"></p></div>
-  <div class="orb" aria-hidden="true"></div>
+  <div class="orb" id="welcome-orb" aria-hidden="true"><img id="welcome-avatar-image" alt="" hidden></div>
 </section>
 
 <nav class="work-tabs" id="work-tabs" aria-label="Разделы работы" hidden>
@@ -282,6 +282,15 @@
   <div class="section-head"><div><p class="eyebrow">PREFERENCES</p><h2>Настройки</h2></div></div>
   <section class="panel module stack-form">
     <label>Как к тебе обращаться<input id="user-name" type="text" maxlength="30" placeholder="Твоё имя"></label>
+    <div class="profile-photo-settings">
+      <div class="profile-photo-preview" id="profile-photo-preview"><span id="profile-photo-placeholder">Фото профиля</span><img id="profile-photo-preview-image" alt="" hidden></div>
+      <div class="profile-photo-actions">
+        <label class="secondary-button profile-upload-button" for="profile-photo-input">Выбрать фото</label>
+        <input id="profile-photo-input" type="file" accept="image/*" hidden>
+        <button class="text-button" id="remove-profile-photo" type="button">Удалить фото</button>
+      </div>
+    </div>
+    <p class="tiny-warning">Фото будет отображаться в аватаре сверху и в круге на главной. Изображение хранится на этом устройстве.</p>
     <button class="primary-button full-button" id="save-settings" type="button">Сохранить настройки</button>
   </section>
   <section class="panel module">
@@ -294,7 +303,7 @@
     </div>
     <p class="tiny-warning">Восстановление заменит текущие данные во всех разделах. Перед импортом обязательно создай свежую резервную копию.</p>
   </section>
-  <p class="settings-version">Atlas OS · версия 3.0</p>
+  <p class="settings-version">Atlas OS · версия 3.3</p>
 </section>
 </main>
 

@@ -9,7 +9,7 @@ function loadData() {
     return {
       tasks: Array.isArray(s.tasks) ? s.tasks.map(t => ({id:t.id||uid(),text:t.text||"",done:!!t.done,priority:t.priority||"normal",category:t.category||"Личное",dueDate:t.dueDate||"",projectId:t.projectId||""})) : [],
       notes: Array.isArray(s.notes) ? s.notes.map(n => ({id:n.id||uid(),text:n.text||"",createdAt:n.createdAt||Date.now()})) : [],
-      settings: {name:s.settings?.name||""},
+      settings: {name:s.settings?.name||"",avatar:s.settings?.avatar||""},
       projects: Array.isArray(s.projects) ? s.projects.map(p => ({
         id:p.id||uid(), name:p.name||"Без названия", description:p.description||"",
         done:!!p.done, archived:!!p.archived, priority:p.priority||"normal",
@@ -29,7 +29,7 @@ function loadData() {
       monthlyBudget: Math.max(0,Number(s.monthlyBudget)||0),
       habits: Array.isArray(s.habits) ? s.habits.map(h=>({id:h.id||uid(),name:String(h.name||"Привычка"),target:Math.min(7,Math.max(1,Number(h.target)||7)),logs:Array.isArray(h.logs)?[...new Set(h.logs.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))]:[],createdAt:h.createdAt||Date.now()})) : []
     };
-   } catch { return {tasks:[],notes:[],settings:{name:""},projects:[],events:[],transactions:[],financeGoals:[],monthlyBudget:0,habits:[]}; }
+   } catch { return {tasks:[],notes:[],settings:{name:"",avatar:""},projects:[],events:[],transactions:[],financeGoals:[],monthlyBudget:0,habits:[]}; }
 }
 let data = loadData(), currentFilter = "all", editingNoteId = null, currentProjectFilter = "active", currentFinanceFilter = "all";
 let analyticsMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -475,8 +475,37 @@ $("#calendar-prev").addEventListener("click",()=>{calendarCursor=new Date(calend
 $("#calendar-next").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar();});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.go)));
 $("#profile-shortcut").addEventListener("click",()=>showScreen("settings"));
-$("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-name").value.trim();save("Настройки сохранены");updateGreeting();});
+$("#save-settings").addEventListener("click",()=>{data.settings.name=$("#user-name").value.trim();if(save("Настройки сохранены")){updateGreeting();updateProfileVisuals();}});
 function updateGreeting(){$("#greeting").textContent=data.settings.name?`С возвращением, ${data.settings.name}.`:"Добро пожаловать.";}
+function updateProfileVisuals(){
+  const name=String(data.settings.name||"").trim();
+  const initial=Array.from(name)[0]||"A";
+  const avatar=data.settings.avatar||"";
+  $("#profile-initial").textContent=initial.toLocaleUpperCase("ru-RU");
+  $("#profile-initial").hidden=!!avatar;
+  $("#profile-avatar-image").hidden=!avatar;
+  $("#welcome-avatar-image").hidden=!avatar;
+  $("#profile-photo-preview-image").hidden=!avatar;
+  $("#profile-photo-placeholder").hidden=!!avatar;
+  if(avatar){$("#profile-avatar-image").src=avatar;$("#welcome-avatar-image").src=avatar;$("#profile-photo-preview-image").src=avatar;}
+  $("#remove-profile-photo").hidden=!avatar;
+}
+
+async function compressProfileImage(file){
+  if(!file||!file.type.startsWith("image/"))throw new Error("Выбери файл изображения");
+  const image=await createImageBitmap(file);
+  const max=512,scale=Math.min(1,max/Math.max(image.width,image.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+  const ctx=canvas.getContext("2d");ctx.drawImage(image,0,0,canvas.width,canvas.height);image.close?.();
+  return canvas.toDataURL("image/jpeg",0.82);
+}
+$("#profile-photo-input").addEventListener("change",async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{const image=await compressProfileImage(file);data.settings.avatar=image;if(save("Фото профиля сохранено")){updateProfileVisuals();}}
+  catch(err){console.error("Profile image error",err);toast("Не удалось загрузить фото. Попробуй другое изображение.");}
+  e.target.value="";
+});
+$("#remove-profile-photo").addEventListener("click",()=>{data.settings.avatar="";if(save("Фото профиля удалено"))updateProfileVisuals();});
 
 $("#transaction-date").value=calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
 $("#event-date").value=calendarKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
@@ -542,5 +571,5 @@ $("#import-data-input").addEventListener("change",async e=>{
   e.target.value="";
 });
 const now=new Date();$("#today").textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-$("#user-name").value=data.settings.name;updateGreeting();renderProjectSelect();render();
+$("#user-name").value=data.settings.name;updateGreeting();updateProfileVisuals();renderProjectSelect();render();
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.log("SW:",err)));
