@@ -726,3 +726,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #storage-status.storage-ok{color:#b8c7a7}
 #storage-status.storage-error{color:#d6a08f}
 button:disabled{opacity:.6;cursor:wait}
+
+
+/* Atlas OS 4.2.1 — System Diagnostics */
+.connection-status{font:inherit;cursor:pointer;background:transparent;transition:background .18s,border-color .18s}
+.connection-status:active{transform:translateY(1px)}
+.system-diagnostics{width:min(92vw,460px);max-width:460px;max-height:min(82vh,720px);overflow:auto;margin:auto;padding:20px;border:1px solid #62533f;border-radius:18px;background:linear-gradient(155deg,#2b2b25,#1d201d);color:#eeeae1;box-shadow:0 24px 80px #0009}
+.system-diagnostics::backdrop{background:#080a08b8;backdrop-filter:blur(4px)}
+.diagnostics-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.diagnostics-head h2{margin:3px 0 0;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;font-weight:500;font-size:25px}
+.diagnostics-intro{font-size:12px;line-height:1.55;margin:12px 0 16px}
+.diagnostics-list{display:grid;gap:9px}
+.diagnostic-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid #49463b;border-radius:12px;background:#252720}
+.diagnostic-icon{font-size:18px;color:#c3a477;text-align:center}
+.diagnostic-row strong{display:block;font-size:13px;font-weight:700}
+.diagnostic-row small{display:block;color:#aaa697;font-size:11px;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}
+.diagnostic-state{font-size:10px;font-weight:800;letter-spacing:.3px;color:#c3b99f;text-align:right}
+.diagnostic-row.is-ok{border-color:#64765d}.diagnostic-row.is-ok .diagnostic-state{color:#b8c7a7}
+.diagnostic-row.is-warn{border-color:#8a704c}.diagnostic-row.is-warn .diagnostic-state{color:#e0b98d}
+.diagnostic-row.is-error{border-color:#875e53}.diagnostic-row.is-error .diagnostic-state{color:#d6a08f}
+.diagnostics-updated{font-size:11px;color:#aaa697;margin:14px 2px}
+.diagnostics-run{width:100%;min-height:46px;border:1px solid #806a49;border-radius:11px;background:linear-gradient(180deg,#57452f,#403526);color:#f2e5d0;font-weight:700}
+.diagnostics-run:disabled{opacity:.65}

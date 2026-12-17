@@ -7,8 +7,8 @@
 <meta name="description" content="Atlas OS — личная цифровая система">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=4.2.0">
-<title>Atlas OS 4.2.0 — Reliability Edition</title>
+<link rel="stylesheet" href="styles.css?v=4.2.1">
+<title>Atlas OS 4.2.1 — System Diagnostics</title>
 <style>
 .dashboard-kpis{margin:14px 0 18px}
 .dashboard-summary{display:grid;gap:9px}
@@ -25,7 +25,7 @@
 <body>
 <div class="app-shell">
 <header class="topbar" id="top">
-  <div><div class="eyebrow">PERSONAL SYSTEM <span id="connection-status" class="connection-status" role="status">ПРОВЕРКА СЕТИ</span></div><h1>Atlas <span>OS</span></h1></div>
+  <div><div class="eyebrow">PERSONAL SYSTEM <button type="button" id="connection-status" class="connection-status" aria-haspopup="dialog" aria-controls="system-diagnostics" title="Открыть диагностику системы">ПРОВЕРКА СЕТИ</button></div><h1>Atlas <span>OS</span></h1></div>
   <div class="topbar-actions"><button type="button" class="header-search-button" id="global-search-shortcut" aria-label="Открыть глобальный поиск">⌕ <span>Поиск</span></button><button class="avatar" id="profile-shortcut" aria-label="Открыть профиль и настройки"><span id="profile-initial">A</span><img id="profile-avatar-image" alt="" hidden></button></div>
 </header>
 
@@ -358,6 +358,18 @@
   <button class="nav-item" data-bottom-screen="finance"><span>₽</span><small>Финансы</small></button>
   <button class="nav-item" data-bottom-screen="habits"><span>◷</span><small>Ритм</small></button>
 </nav>
+<dialog id="system-diagnostics" class="system-diagnostics" aria-labelledby="system-diagnostics-title">
+  <div class="diagnostics-head"><div><p class="eyebrow">ATLAS OS / HEALTH</p><h2 id="system-diagnostics-title">Диагностика системы</h2></div><button type="button" class="icon-button" id="diagnostics-close" aria-label="Закрыть диагностику">×</button></div>
+  <p class="muted diagnostics-intro">Проверка подключения, локальных данных и готовности приложения к работе без интернета.</p>
+  <div class="diagnostics-list" aria-live="polite">
+    <div class="diagnostic-row" id="diag-network"><span class="diagnostic-icon">◎</span><div><strong>Интернет</strong><small>Ожидает проверки</small></div><span class="diagnostic-state">—</span></div>
+    <div class="diagnostic-row" id="diag-storage"><span class="diagnostic-icon">▤</span><div><strong>Локальные данные</strong><small>Ожидает проверки</small></div><span class="diagnostic-state">—</span></div>
+    <div class="diagnostic-row" id="diag-offline"><span class="diagnostic-icon">◈</span><div><strong>Офлайн-режим</strong><small>Ожидает проверки</small></div><span class="diagnostic-state">—</span></div>
+    <div class="diagnostic-row" id="diag-sync"><span class="diagnostic-icon">↻</span><div><strong>Синхронизация</strong><small>Облачная синхронизация пока не настроена</small></div><span class="diagnostic-state">Не настроена</span></div>
+  </div>
+  <p id="diagnostics-updated" class="diagnostics-updated">Проверка ещё не запускалась.</p>
+  <button type="button" class="primary-button diagnostics-run" id="diagnostics-run">Проверить систему</button>
+</dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
 <script src="app.js"></script>

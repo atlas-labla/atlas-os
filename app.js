@@ -551,7 +551,7 @@ async function buildBackup(){
   const stores={};
   for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||!key.startsWith("atlas-os-"))continue;const raw=localStorage.getItem(key);if(raw!==null){JSON.parse(raw);stores[key]=raw;}}
   const avatar=await profileAsset("get");
-  return {format:"atlas-os-backup",version:4,appVersion:"4.2.0",exportedAt:new Date().toISOString(),stores,profileAvatar:avatar?await blobToDataUrl(avatar):null};
+  return {format:"atlas-os-backup",version:4,appVersion:"4.2.1",exportedAt:new Date().toISOString(),stores,profileAvatar:avatar?await blobToDataUrl(avatar):null};
 }
 $("#export-data").addEventListener("click",async()=>{
   const button=$("#export-data");button.disabled=true;
@@ -574,7 +574,7 @@ $("#import-data-input").addEventListener("change",async e=>{
     beforeStores={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith("atlas-os-"))beforeStores[key]=localStorage.getItem(key);}
     beforeAvatar=await profileAsset("get");
     rollbackReady=true;
-    const safety={format:"atlas-os-backup",version:4,appVersion:"4.2.0",exportedAt:new Date().toISOString(),stores:beforeStores,profileAvatar:beforeAvatar?await blobToDataUrl(beforeAvatar):null};
+    const safety={format:"atlas-os-backup",version:4,appVersion:"4.2.1",exportedAt:new Date().toISOString(),stores:beforeStores,profileAvatar:beforeAvatar?await blobToDataUrl(beforeAvatar):null};
     downloadBackupFile(safety,"atlas-os-safety-before-restore");
     const currentKeys=Object.keys(beforeStores),incomingKeys=Object.keys(backup.stores);
     for(const key of currentKeys){if(!(key in backup.stores))localStorage.removeItem(key);}
@@ -610,7 +610,48 @@ function updateConnectionStatus(){
   el.textContent=online?"ОНЛАЙН":"ОФЛАЙН";
   el.classList.toggle("online",online);
   el.classList.toggle("offline",!online);
-  el.setAttribute("aria-label",online?"Есть подключение к интернету":"Нет подключения к интернету. Приложение работает локально");
+  el.setAttribute("aria-label",online?"Сеть заявлена доступной. Нажмите для диагностики":"Браузер сообщает об отсутствии сети. Нажмите для диагностики");
+}
+const diagnosticsDialog=$("#system-diagnostics");
+const diagnosticsButton=$("#connection-status");
+const diagnosticsRun=$("#diagnostics-run");
+function setDiagnostic(id,state,detail,kind="neutral"){
+  const row=$("#diag-"+id);if(!row)return;
+  row.classList.remove("is-ok","is-warn","is-error");
+  if(kind!=="neutral")row.classList.add("is-"+kind);
+  row.querySelector("small").textContent=detail;
+  row.querySelector(".diagnostic-state").textContent=state;
+}
+async function runSystemDiagnostics(){
+  if(!diagnosticsRun)return;
+  diagnosticsRun.disabled=true;diagnosticsRun.textContent="Проверяем…";
+  setDiagnostic("network","Проверка…","Проверяем доступ к сайту Atlas OS");
+  setDiagnostic("storage","Проверка…","Проверяем безопасную тестовую запись");
+  setDiagnostic("offline","Проверка…","Проверяем Service Worker и локальный кэш");
+  setDiagnostic("sync","Не настроена","Облачная синхронизация пока не подключена","neutral");
+  const checks=await Promise.allSettled([
+    (async()=>{const response=await fetch("./?atlas-health-check="+Date.now(),{method:"GET",cache:"no-store",credentials:"same-origin"});if(!response.ok)throw new Error("Сервер ответил: "+response.status);return "Сайт доступен, ответ получен."})(),
+    (async()=>{const key="atlas-os-health-check-temp";const value=JSON.stringify({checkedAt:Date.now(),test:true});try{localStorage.setItem(key,value);if(localStorage.getItem(key)!==value)throw new Error("Тестовая запись не совпала");return "Чтение и запись работают.";}finally{localStorage.removeItem(key);}})(),
+    (async()=>{if(!("serviceWorker" in navigator)||!("caches" in window))throw new Error("Браузер не поддерживает Service Worker или Cache API");const registration=await navigator.serviceWorker.getRegistration();if(!registration?.active)throw new Error("Service Worker ещё не активирован. Откройте приложение онлайн и обновите страницу.");const cached=await caches.match("./index.html");if(!cached)throw new Error("Главная страница не найдена в кэше приложения");return "Service Worker активен, главная страница есть в кэше."})()
+  ]);
+  const labels=["network","storage","offline"];
+  const success=["Доступ есть","Доступно","Готово"];
+  const failure=["Нет доступа","Ошибка","Не готово"];
+  checks.forEach((result,index)=>{
+    const id=labels[index];
+    if(result.status==="fulfilled")setDiagnostic(id,success[index],result.value,"ok");
+    else setDiagnostic(id,failure[index],(result.reason?.message||"Проверка не пройдена").toString(),index===0?"warn":"error");
+  });
+  try{if(navigator.storage?.estimate){const estimate=await navigator.storage.estimate();if(estimate.quota&&estimate.usage!==undefined){const free=Math.max(0,estimate.quota-estimate.usage);const row=$("#diag-storage");row.querySelector("small").textContent+=" Примерно свободно: "+(free/1048576).toFixed(1)+" МБ.";}}}catch{}
+  const failed=checks.filter(x=>x.status==="rejected").length;
+  const updated=$("#diagnostics-updated");if(updated)updated.textContent="Последняя проверка: "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+". "+(failed===0?"Все доступные проверки пройдены.":failed+" провер(ки) требуют внимания.");
+  diagnosticsRun.disabled=false;diagnosticsRun.textContent="Проверить ещё раз";
+}
+if(diagnosticsButton&&diagnosticsDialog){
+  diagnosticsButton.addEventListener("click",()=>{if(typeof diagnosticsDialog.showModal==="function")diagnosticsDialog.showModal();else diagnosticsDialog.setAttribute("open","");});
+  $("#diagnostics-close")?.addEventListener("click",()=>diagnosticsDialog.close?.());
+  diagnosticsDialog.addEventListener("click",event=>{if(event.target===diagnosticsDialog)diagnosticsDialog.close?.();});
+  diagnosticsRun?.addEventListener("click",runSystemDiagnostics);
 }
 window.addEventListener("online",updateConnectionStatus);
 window.addEventListener("offline",updateConnectionStatus);
