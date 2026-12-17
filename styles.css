@@ -748,3 +748,19 @@ button:disabled{opacity:.6;cursor:wait}
 .diagnostics-updated{font-size:11px;color:#aaa697;margin:14px 2px}
 .diagnostics-run{width:100%;min-height:46px;border:1px solid #806a49;border-radius:11px;background:linear-gradient(180deg,#57452f,#403526);color:#f2e5d0;font-weight:700}
 .diagnostics-run:disabled{opacity:.65}
+
+
+/* Atlas OS 4.2.2 — explicit online/offline light beside network label */
+.connection-status{gap:7px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.connection-status .connection-label{white-space:nowrap}
+.connection-indicator{display:inline-block;width:9px;height:9px;min-width:9px;border-radius:50%;background:#777;box-shadow:0 0 0 2px rgba(255,255,255,.08);vertical-align:middle}
+.connection-indicator.is-online{background:#35c76f;box-shadow:0 0 7px rgba(53,199,111,.75),0 0 0 2px rgba(53,199,111,.18)}
+.connection-indicator.is-offline{background:#e34b4b;box-shadow:0 0 7px rgba(227,75,75,.65),0 0 0 2px rgba(227,75,75,.18)}
+
+
+/* Atlas OS 4.2.3 — reliable, tappable network diagnostics launcher */
+#connection-status{position:relative;z-index:20;display:inline-flex!important;align-items:center;gap:7px;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#connection-status .connection-label{pointer-events:none}
+#connection-indicator{pointer-events:none}
+#system-diagnostics[open]{z-index:1000}
+#system-diagnostics:not([open]){display:none}
