@@ -662,3 +662,58 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .undo-transaction-button{border-color:var(--accent);color:var(--accent)}
 @media(max-width:390px){.header-search-button{padding:8px 9px}.header-search-button span{display:none}.nav-item small{font-size:8px}.global-add-button{width:52px;height:52px}}
 @media(min-width:700px){.global-add-button{bottom:28px}}
+
+
+/* Atlas OS 4.1.4 — Noble Edition: authoritative theme layer */
+:root{
+  color-scheme:dark;
+  --bg:#191a18 !important;
+  --panel:#242520 !important;
+  --panel2:#2c2d26 !important;
+  --text:#eeeae1 !important;
+  --muted:#aaa597 !important;
+  --line:#454238 !important;
+  --accent:#c3a477 !important;
+  --accent2:#987b50 !important;
+  --input:#1c1d19 !important;
+}
+html,body{background-color:#191a18 !important;color:#eeeae1 !important}
+body{
+ background:radial-gradient(ellipse at 50% -18%,rgba(164,135,91,.10),transparent 48%),#191a18 !important;
+ font-family:Manrope,system-ui,sans-serif !important;
+}
+h1,h2,.section-head h2,.module-head h3,.module h3{font-family:Georgia,'Times New Roman',serif !important;letter-spacing:-.35px}
+h1{font-size:29px;font-weight:600;letter-spacing:-.8px}
+h1 span,.stat-icon,.module-tile span,.analytics-month-label,.search-box span,.text-button,.mini-link{color:#c3a477 !important}
+.panel,.task-card,.note-card,.project-card,.event-card,.upcoming-card,.habit-card,.stat-card{
+ background:linear-gradient(145deg,#292a24,#22231f) !important;
+ border-color:#454238 !important;box-shadow:0 8px 24px rgba(0,0,0,.18) !important;
+}
+.welcome{background:linear-gradient(112deg,#2b2b24,#25251f 66%,#302b21) !important;border-color:#514938 !important}
+.welcome h2{color:#f1ede4 !important}
+.orb{background:radial-gradient(circle at 35% 30%,#e8d9bd,#c2a477 39%,#806744 76%,#4d4030) !important;box-shadow:0 0 30px rgba(195,164,119,.18) !important}
+.avatar{background:linear-gradient(145deg,#d0b58b,#8d7049) !important;color:#1d1c18 !important;box-shadow:0 5px 15px rgba(0,0,0,.22) !important}
+.primary-button,.add-button,.global-add-button{background:linear-gradient(145deg,#d1b58a,#a48659) !important;border:1px solid #c3a477 !important;color:#201e19 !important;box-shadow:0 7px 20px rgba(0,0,0,.24)}
+.secondary-button{background:#303029 !important;border-color:#5a5345 !important;color:#e6dfd2 !important}
+.work-tabs,.top-nav{background:#22231f !important;border-color:#49463b !important}
+.work-tab.active,.filter-chip.selected{background:#40382b !important;color:#eadcc5 !important;border-color:#987b50 !important;box-shadow:inset 0 0 0 1px rgba(195,164,119,.25) !important}
+.filter-chip,.calendar-day{background:#292a24 !important;border-color:#454238 !important;color:#eeeae1}
+.entry-row input,.stack-form input,.stack-form textarea,.stack-form select,.note-form textarea,.search-box input,.subtask-add input,.goal-contribute input{
+ background:#1d1e1a !important;border-color:#514a3d !important;color:#eeeae1 !important;
+}
+.entry-row input:focus,.stack-form input:focus,.stack-form textarea:focus,.stack-form select:focus,.note-form textarea:focus,.search-box input:focus{
+ border-color:#c3a477 !important;box-shadow:0 0 0 2px rgba(195,164,119,.16) !important;
+}
+.bottom-nav{background:rgba(27,28,24,.97) !important;border-top:1px solid #494337 !important;box-shadow:0 -7px 24px rgba(0,0,0,.28) !important;backdrop-filter:blur(16px)}
+.nav-item{color:#a39d8f !important}.nav-item.active{color:#dfc49b !important;background:linear-gradient(180deg,#383226,#2c2a23) !important;box-shadow:inset 0 0 0 1px #62533b !important}
+.header-search-button{border:1px solid #514a3d !important;background:#25251f !important;color:#c4b69e !important;border-radius:11px !important;box-shadow:none !important}
+.atlas-command-sheet{background:linear-gradient(160deg,#2b2b25,#20211d) !important;border-color:#514938 !important}
+.atlas-global-search,.atlas-search-result,.atlas-quick-actions button{background:#292a24 !important;border-color:#514a3d !important;color:#eeeae1 !important}
+.atlas-global-search span,.atlas-quick-actions button:first-letter{color:#c3a477 !important}
+.atlas-search-submit{background:#393226 !important;border-color:#786344 !important;color:#e4d3b6 !important}
+.toast{background:#302d24 !important;border-color:#796447 !important;color:#eee6d8 !important}
+.calendar-arrow{background:#2d2c25 !important;border-color:#5b503e !important;color:#d0b58b !important}
+.calendar-day.today{border-color:#c3a477 !important}.calendar-day.selected{background:#70583d !important;border-color:#dfc39d !important;color:#fff8ed !important}
+.project-progress-fill,.category-fill,.trend-bar{background:linear-gradient(90deg,#927653,#dfc39d) !important}
+.settings-version{color:#c3a477 !important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #b99b6d !important;outline-offset:2px}
