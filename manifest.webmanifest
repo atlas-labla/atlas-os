@@ -1,11 +1,11 @@
 {
   "name":"Atlas OS",
   "short_name":"Atlas OS",
-  "description":"Личная цифровая система — Control Center",
+  "description":"Личная цифровая система — Noble Edition",
   "start_url":"./",
   "scope":"./",
   "display":"standalone",
-  "background_color":"#080f1b",
-  "theme_color":"#080f1b",
+  "background_color":"#191a18",
+  "theme_color":"#191a18",
   "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
