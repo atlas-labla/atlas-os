@@ -1,11 +1,11 @@
 {
   "name":"Atlas OS",
   "short_name":"Atlas OS",
-  "description":"Личная цифровая система — календарь и проекты",
+  "description":"Личная цифровая система — Control Center",
   "start_url":"./",
   "scope":"./",
   "display":"standalone",
-  "background_color":"#292522",
-  "theme_color":"#292522",
+  "background_color":"#080f1b",
+  "theme_color":"#080f1b",
   "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }

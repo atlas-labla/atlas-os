@@ -458,7 +458,8 @@ function showScreen(name) {
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===`screen-${name}`));
   const workScreens=["tasks","projects","notes"];
   const isWork=workScreens.includes(name);
-  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.bottomScreen===(isWork?"tasks":name)));
+  const navScreen=name==="projects"?"tasks":name;
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.bottomScreen===navScreen));
   const workTabs=document.querySelector("#work-tabs");
   workTabs.hidden=!isWork;
   document.querySelectorAll(".work-tab").forEach(b=>b.classList.toggle("active",b.dataset.workScreen===name));
@@ -595,11 +596,12 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
   const close=()=>{modal.hidden=true;search.value='';results.innerHTML='<p class="muted">Начни вводить запрос или выбери действие.</p>';};
   const open=()=>{modal.hidden=false;setTimeout(()=>search.focus(),40);};
   document.querySelector('#global-add-button')?.addEventListener('click',open);
+  document.querySelector('#global-search-shortcut')?.addEventListener('click',open);
   modal.querySelectorAll('[data-command-close]').forEach(b=>b.addEventListener('click',close));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();}});
   const go=(screen,selector)=>{close();showScreen(screen);if(selector)setTimeout(()=>document.querySelector(selector)?.focus(),180);};
   modal.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',()=>{
-    const target={task:['tasks','#task-input'],event:['calendar','#show-event-form'],note:['notes','#note-input'],project:['projects','#project-name'],transaction:['finance','#transaction-amount'],habit:['habits','#habit-name']}[b.dataset.quick];
+    const target={task:['tasks','#task-input'],event:['calendar','#show-event-form'],note:['notes','#note-input'],project:['projects','#project-name'],transaction:['finance','#transaction-amount'],goal:['finance','#goal-name'],habit:['habits','#habit-name']}[b.dataset.quick];
     if(!target)return;go(target[0],target[1]);if(b.dataset.quick==='event')setTimeout(()=>document.querySelector('#show-event-form')?.click(),80);
   }));
   function addResult(type,title,detail,screen,selector){
@@ -621,6 +623,7 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
     try{liveFinance=JSON.parse(localStorage.getItem('atlas-os-finance-v2')||'{"transactions":[]}')||liveFinance;}catch(err){console.warn('Atlas search finance read failed:',err);}
     try{liveHabits=JSON.parse(localStorage.getItem('atlas-os-habits-v2')||'{"habits":[]}')||liveHabits;}catch(err){console.warn('Atlas search habits read failed:',err);}
     (Array.isArray(liveFinance.transactions)?liveFinance.transactions:[]).forEach(x=>{if(count<limit&&`${x.category} ${x.note||''} ${x.amount}`.toLocaleLowerCase('ru-RU').includes(q)){addResult('ФИНАНСЫ',`${x.type==='income'?'+':'−'}${x.amount} ₽ · ${x.category}`,`${x.date||''} ${x.note||''}`,'finance','#transaction-amount');count++;}});
+    (Array.isArray(liveFinance.goals)?liveFinance.goals:[]).forEach(x=>{if(count<limit&&String(x.name||'').toLocaleLowerCase('ru-RU').includes(q)){addResult('ФИНАНСОВАЯ ЦЕЛЬ',x.name,`${x.saved||0} из ${x.target||0} ₽`,'finance','#goal-name');count++;}});
     (Array.isArray(liveHabits.habits)?liveHabits.habits:[]).forEach(x=>{if(count<limit&&String(x.name).toLocaleLowerCase('ru-RU').includes(q)){addResult('ПРИВЫЧКА',x.name,'Отслеживание привычки','habits','#habit-name');count++;}});
     if(!count){const empty=document.createElement('p');empty.className='muted';empty.textContent='Ничего не найдено. Попробуй другой запрос.';results.append(empty);}
   });

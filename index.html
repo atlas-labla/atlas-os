@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
-<title>Atlas OS 4.0</title>
+<title>Atlas OS 4.1 — Control Center</title>
 <style>
 .dashboard-kpis{margin:14px 0 18px}
 .dashboard-summary{display:grid;gap:9px}
@@ -26,7 +26,7 @@
 <div class="app-shell">
 <header class="topbar" id="top">
   <div><div class="eyebrow">PERSONAL SYSTEM <span id="connection-status" class="connection-status" role="status">ПРОВЕРКА СЕТИ</span></div><h1>Atlas <span>OS</span></h1></div>
-  <button class="avatar" id="profile-shortcut" aria-label="Открыть профиль и настройки"><span id="profile-initial">A</span><img id="profile-avatar-image" alt="" hidden></button>
+  <div class="topbar-actions"><button type="button" class="header-search-button" id="global-search-shortcut" aria-label="Открыть глобальный поиск">⌕ <span>Поиск</span></button><button class="avatar" id="profile-shortcut" aria-label="Открыть профиль и настройки"><span id="profile-initial">A</span><img id="profile-avatar-image" alt="" hidden></button></div>
 </header>
 
 <main>
@@ -42,7 +42,7 @@
   <div class="orb" id="welcome-orb" aria-hidden="true"><img id="welcome-avatar-image" alt="" hidden></div>
 </section>
 
-  <div class="section-head"><div><p class="eyebrow">OVERVIEW</p><h2>Главная</h2></div><span class="live-dot">СИСТЕМА АКТИВНА</span></div>
+  <div class="section-head"><div><p class="eyebrow">CONTROL CENTER</p><h2>Обзор системы</h2></div><span class="live-dot">СИСТЕМА АКТИВНА</span></div>
   <section class="stats-grid">
     <button type="button" class="stat-card panel dashboard-link" data-go="tasks"><span class="stat-icon">✓</span><span class="stat-label">Задачи выполнены</span><strong id="home-task-count">0/0</strong><small id="home-task-hint">Начни с небольшой цели</small></button>
     <button type="button" class="stat-card panel dashboard-link" data-go="notes"><span class="stat-icon">✎</span><span class="stat-label">Мои заметки</span><strong id="home-note-count">0</strong><small>Личные записи</small></button>
@@ -56,7 +56,7 @@
   </section>
 
   <section class="panel module">
-    <div class="module-head"><div><p class="eyebrow">DAILY PULSE</p><h3>Сводка дня</h3></div><span class="module-mark">03</span></div>
+    <div class="module-head"><div><p class="eyebrow">SYSTEM PULSE</p><h3>Состояние дня</h3></div><span class="module-mark">03</span></div>
     <div id="home-daily-summary" class="dashboard-summary">
       <p>Здесь появится сводка по задачам, привычкам и финансам.</p>
     </div>
@@ -74,14 +74,14 @@
   </section>
 
   <section class="panel module">
-    <div class="module-head"><div><p class="eyebrow">FOCUS</p><h3>Быстрая задача</h3></div><span class="module-mark">01</span></div>
+    <div class="module-head"><div><p class="eyebrow">QUICK CAPTURE</p><h3>Быстрая задача</h3></div><span class="module-mark">01</span></div>
     <form id="quick-task-form" class="entry-row"><input id="quick-task-input" type="text" maxlength="120" placeholder="Что нужно сделать?" autocomplete="off" required><button class="add-button" type="submit" aria-label="Добавить задачу">+</button></form>
     <ul id="home-task-list" class="task-list"></ul><p id="home-empty-tasks" class="empty-state">Пока задач нет. Добавь первую.</p>
     <button class="text-button" data-go="tasks">Все задачи →</button>
   </section>
 
   <section class="panel module">
-    <div class="module-head"><div><p class="eyebrow">THOUGHTS</p><h3>Быстрая заметка</h3></div><span class="module-mark">02</span></div>
+    <div class="module-head"><div><p class="eyebrow">QUICK NOTES</p><h3>Быстрая заметка</h3></div><span class="module-mark">02</span></div>
     <form id="quick-note-form" class="note-form"><textarea id="quick-note-input" rows="3" maxlength="2000" placeholder="Запиши мысль, идею или напоминание..."></textarea><div class="note-actions"><span class="muted">Личная запись</span><button class="primary-button" type="submit">Сохранить</button></div></form>
     <div id="home-note-list" class="note-list"></div><p id="home-empty-notes" class="empty-state">Здесь будут твои заметки.</p>
     <button class="text-button" data-go="notes">Все заметки →</button>
@@ -331,7 +331,7 @@
     </div>
     <p class="tiny-warning">Восстановление заменит текущие данные во всех разделах. Перед импортом обязательно создай свежую резервную копию.</p>
   </section>
-  <p class="settings-version">Atlas OS · версия 4.0.3</p>
+  <p class="settings-version">Atlas OS · версия 4.1 Control Center</p>
 </section>
 </main>
 
@@ -339,21 +339,22 @@
 <div class="atlas-command" id="atlas-command" hidden>
   <div class="atlas-command-backdrop" data-command-close></div>
   <section class="atlas-command-sheet" role="dialog" aria-modal="true" aria-labelledby="atlas-command-title">
-    <div class="atlas-command-head"><div><p class="eyebrow">ATLAS COMMAND</p><h2 id="atlas-command-title">Быстрый доступ</h2></div><button type="button" class="icon-button" data-command-close aria-label="Закрыть">×</button></div>
-    <label class="atlas-global-search"><span>⌕</span><input id="atlas-global-search" type="search" placeholder="Найти задачу, заметку, проект, событие…" autocomplete="off"></label>
+    <div class="atlas-command-head"><div><p class="eyebrow">ATLAS COMMAND</p><h2 id="atlas-command-title">Поиск и действия</h2></div><button type="button" class="icon-button" data-command-close aria-label="Закрыть">×</button></div>
+    <label class="atlas-global-search"><span>⌕</span><input id="atlas-global-search" type="search" placeholder="Поиск по задачам, заметкам, проектам, финансам…" autocomplete="off"></label>
     <div id="atlas-search-results" class="atlas-search-results" aria-live="polite"><p class="muted">Начни вводить запрос или выбери действие.</p></div>
     <div class="atlas-quick-actions"><p class="eyebrow">СОЗДАТЬ</p>
       <button type="button" data-quick="task">✓ <span>Задачу</span></button><button type="button" data-quick="event">▦ <span>Событие</span></button>
       <button type="button" data-quick="note">✎ <span>Заметку</span></button><button type="button" data-quick="project">◇ <span>Проект</span></button>
-      <button type="button" data-quick="transaction">₽ <span>Операцию</span></button><button type="button" data-quick="habit">↗ <span>Привычку</span></button>
+      <button type="button" data-quick="transaction">₽ <span>Операцию</span></button><button type="button" data-quick="goal">◎ <span>Финансовую цель</span></button><button type="button" data-quick="habit">↗ <span>Привычку</span></button>
     </div>
   </section>
 </div>
 <button type="button" class="global-add-button" id="global-add-button" aria-label="Быстрое создание и поиск">＋</button>
 <nav class="bottom-nav" aria-label="Основные разделы">
   <button class="nav-item active" data-bottom-screen="home"><span>⌂</span><small>Главная</small></button>
-  <button class="nav-item" data-bottom-screen="tasks"><span>▤</span><small>Работа</small></button>
-  <button class="nav-item" data-bottom-screen="calendar"><span>▦</span><small>План</small></button>
+  <button class="nav-item" data-bottom-screen="tasks"><span>▤</span><small>Задачи</small></button>
+  <button class="nav-item" data-bottom-screen="calendar"><span>▦</span><small>Календарь</small></button>
+  <button class="nav-item" data-bottom-screen="notes"><span>▧</span><small>Заметки</small></button>
   <button class="nav-item" data-bottom-screen="finance"><span>₽</span><small>Финансы</small></button>
   <button class="nav-item" data-bottom-screen="habits"><span>◷</span><small>Ритм</small></button>
 </nav>
