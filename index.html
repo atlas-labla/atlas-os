@@ -7,8 +7,8 @@
 <meta name="description" content="Atlas OS — личная цифровая система">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=4.1.4">
-<title>Atlas OS 4.1.4 — Noble Edition</title>
+<link rel="stylesheet" href="styles.css?v=4.2.0">
+<title>Atlas OS 4.2.0 — Reliability Edition</title>
 <style>
 .dashboard-kpis{margin:14px 0 18px}
 .dashboard-summary{display:grid;gap:9px}
@@ -329,9 +329,10 @@
       <button class="secondary-button full-button" id="import-data-button" type="button">Восстановить из файла</button>
       <input id="import-data-input" type="file" accept="application/json,.json" hidden>
     </div>
-    <p class="tiny-warning">Восстановление заменит текущие данные во всех разделах. Перед импортом обязательно создай свежую резервную копию.</p>
+    <p class="tiny-warning">При восстановлении сначала автоматически скачивается страховочная копия текущих данных. Импорт проверяется до записи.</p>
+    <div class="storage-health"><button class="secondary-button full-button" id="check-storage" type="button">Проверить хранилище</button><p id="storage-status" class="muted" role="status">Проверка доступности локального хранилища.</p></div>
   </section>
-  <p class="settings-version">Atlas OS · версия 4.1.4 · Noble Edition</p>
+  <p class="settings-version">Atlas OS · версия 4.2.0 · Reliability Edition</p>
 </section>
 </main>
 

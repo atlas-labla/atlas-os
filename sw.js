@@ -1,4 +1,4 @@
-const CACHE_NAME = "atlas-os-cache-v4-1-4";
+const CACHE_NAME = "atlas-os-cache-v4-2-0";
 const APP_SHELL = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./finance-habits.js", "./atlas-command.js", "./manifest.webmanifest", "./icon.svg"

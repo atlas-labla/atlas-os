@@ -717,3 +717,12 @@ h1 span,.stat-icon,.module-tile span,.analytics-month-label,.search-box span,.te
 .project-progress-fill,.category-fill,.trend-bar{background:linear-gradient(90deg,#927653,#dfc39d) !important}
 .settings-version{color:#c3a477 !important}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #b99b6d !important;outline-offset:2px}
+
+
+/* Atlas OS 4.2.0 — Noble reliability refinements */
+#greeting{font-family:"Palatino Linotype","Book Antiqua",Georgia,serif!important;font-weight:500!important;letter-spacing:-.55px!important;font-size:clamp(23px,5.8vw,30px)!important;line-height:1.18!important}
+.storage-health{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#storage-status{font-size:12px;line-height:1.5;margin:9px 2px 0}
+#storage-status.storage-ok{color:#b8c7a7}
+#storage-status.storage-error{color:#d6a08f}
+button:disabled{opacity:.6;cursor:wait}

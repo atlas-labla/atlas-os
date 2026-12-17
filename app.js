@@ -541,36 +541,65 @@ $("#event-form").addEventListener("submit",e=>{
   }
   toast("Событие сохранено");
 });
-$("#export-data").addEventListener("click",()=>{
-  try {
-    const keys=[STORAGE_KEY,EVENTS_STORAGE_KEY,"atlas-os-finance-v2","atlas-os-habits-v2"],stores={};
-    keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)JSON.parse(v);stores[k]=v;});
-    const backup={format:"atlas-os-backup",version:3,appVersion:"3.0",exportedAt:new Date().toISOString(),stores};
-    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download=`atlas-os-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Полная резервная копия создана");
-  } catch(err) { console.error(err);alert("Не удалось создать копию: "+err.message); }
+function blobToDataUrl(blob){return new Promise((resolve,reject)=>{if(!blob)return resolve(null);const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error("Не удалось прочитать фото профиля"));reader.readAsDataURL(blob);});}
+function dataUrlToBlob(value){if(!value)return null;const parts=String(value).split(","),match=parts[0].match(/data:([^;]+);base64/);if(!match)throw new Error("Повреждён файл фото профиля");const bytes=atob(parts[1]),array=new Uint8Array(bytes.length);for(let i=0;i<bytes.length;i++)array[i]=bytes.charCodeAt(i);return new Blob([array],{type:match[1]});}
+function downloadBackupFile(backup,prefix="atlas-os-backup"){
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=`${prefix}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function buildBackup(){
+  const stores={};
+  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||!key.startsWith("atlas-os-"))continue;const raw=localStorage.getItem(key);if(raw!==null){JSON.parse(raw);stores[key]=raw;}}
+  const avatar=await profileAsset("get");
+  return {format:"atlas-os-backup",version:4,appVersion:"4.2.0",exportedAt:new Date().toISOString(),stores,profileAvatar:avatar?await blobToDataUrl(avatar):null};
+}
+$("#export-data").addEventListener("click",async()=>{
+  const button=$("#export-data");button.disabled=true;
+  try{const backup=await buildBackup();downloadBackupFile(backup);toast("Резервная копия создана и проверена");}
+  catch(err){console.error("Backup export failed",err);alert("Не удалось создать копию: "+(err.message||"ошибка"));}
+  finally{button.disabled=false;}
 });
 $("#import-data-button").addEventListener("click",()=>$("#import-data-input").click());
 $("#import-data-input").addEventListener("change",async e=>{
   const file=e.target.files?.[0];if(!file)return;
-  const keys=[STORAGE_KEY,EVENTS_STORAGE_KEY,"atlas-os-finance-v2","atlas-os-habits-v2"],before={};keys.forEach(k=>before[k]=localStorage.getItem(k));
-  try {
-    const backup=JSON.parse(await file.text());if(backup.format!=="atlas-os-backup")throw new Error("Неверный формат файла Atlas OS");
-    if(!confirm("Восстановить все разделы? Текущие данные будут заменены.")){e.target.value="";return;}
-    if(backup.version>=3&&backup.stores){keys.forEach(k=>{const raw=backup.stores[k]??null;if(raw===null)localStorage.removeItem(k);else{JSON.parse(raw);localStorage.setItem(k,raw);if(localStorage.getItem(k)!==raw)throw new Error("Проверка записи не пройдена: "+k);}});}
-    else {
-      const d=backup.data;if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.notes))throw new Error("Резервная копия неполная");
-      writeVerified(STORAGE_KEY,{...d,events:[],transactions:[],financeGoals:[],monthlyBudget:0,habits:[]});
-      writeVerified(EVENTS_STORAGE_KEY,Array.isArray(d.events)?d.events:[]);
-      writeVerified("atlas-os-finance-v2",{transactions:d.transactions||[],goals:d.financeGoals||[],budget:Number(d.monthlyBudget)||0});
-      writeVerified("atlas-os-habits-v2",{habits:d.habits||[]});
-    }
+  let beforeStores={},beforeAvatar=null,backup,rollbackReady=false;
+  try{
+    backup=JSON.parse(await file.text());
+    if(backup.format!=="atlas-os-backup"||!backup.stores||typeof backup.stores!=="object"||Array.isArray(backup.stores))throw new Error("Неверный формат резервной копии Atlas OS");
+    if(typeof backup.stores[STORAGE_KEY]!=="string")throw new Error("В копии отсутствуют основные данные приложения");
+    for(const [key,raw] of Object.entries(backup.stores)){if(!key.startsWith("atlas-os-")||typeof raw!=="string")throw new Error("В копии обнаружена некорректная запись");JSON.parse(raw);}
+    if(backup.profileAvatar!==null&&backup.profileAvatar!==undefined)dataUrlToBlob(backup.profileAvatar);
+    if(!confirm("Восстановить резервную копию от "+(backup.exportedAt||"неизвестной даты")+"? Текущие данные будут заменены. Перед восстановлением приложение автоматически скачает страховочную копию.")){e.target.value="";return;}
+    // Snapshot current data first; never start a restore without a recoverable rollback file.
+    beforeStores={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith("atlas-os-"))beforeStores[key]=localStorage.getItem(key);}
+    beforeAvatar=await profileAsset("get");
+    rollbackReady=true;
+    const safety={format:"atlas-os-backup",version:4,appVersion:"4.2.0",exportedAt:new Date().toISOString(),stores:beforeStores,profileAvatar:beforeAvatar?await blobToDataUrl(beforeAvatar):null};
+    downloadBackupFile(safety,"atlas-os-safety-before-restore");
+    const currentKeys=Object.keys(beforeStores),incomingKeys=Object.keys(backup.stores);
+    for(const key of currentKeys){if(!(key in backup.stores))localStorage.removeItem(key);}
+    for(const [key,raw] of Object.entries(backup.stores)){localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw new Error("Браузер не подтвердил запись: "+key);}
+    if(Object.prototype.hasOwnProperty.call(backup,"profileAvatar")){if(backup.profileAvatar)await profileAsset("put",dataUrlToBlob(backup.profileAvatar));else await profileAsset("delete");}
     alert("Данные восстановлены. Приложение перезагрузится.");location.reload();
-  } catch(err) {
-    keys.forEach(k=>{try{if(before[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,before[k]);}catch(rollback){console.error(rollback);}});
-    console.error("Import failed",err);alert("Не удалось восстановить копию: "+err.message);
-  }
-  e.target.value="";
+  }catch(err){
+    if(rollbackReady){try{
+      for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith("atlas-os-"))localStorage.removeItem(key);}
+      for(const [key,raw] of Object.entries(beforeStores)){if(raw!==null&&raw!==undefined)localStorage.setItem(key,raw);}
+      if(beforeAvatar)await profileAsset("put",beforeAvatar);else await profileAsset("delete");
+    }catch(rollback){console.error("Atlas OS restore rollback failed",rollback);}}
+    console.error("Import failed",err);alert("Восстановление отменено: "+(err.message||"ошибка").toString()+". Текущие данные восстановлены, если браузер разрешил запись.");
+  }finally{e.target.value="";}
+});
+$("#check-storage").addEventListener("click",async()=>{
+  const status=$("#storage-status"),key="atlas-os-health-check-temp";
+  status.textContent="Проверяем локальное хранилище…";
+  try{
+    const test=JSON.stringify({checkedAt:Date.now(),test:true});localStorage.setItem(key,test);
+    if(localStorage.getItem(key)!==test)throw new Error("Проверочная запись не совпала");localStorage.removeItem(key);
+    let detail="Локальное хранилище доступно, тестовая запись прошла.";
+    if(navigator.storage?.estimate){const estimate=await navigator.storage.estimate();if(estimate.quota&&estimate.usage!==undefined){const free=Math.max(0,estimate.quota-estimate.usage);detail+=` Свободно примерно ${(free/1048576).toFixed(1)} МБ.`;}}
+    status.textContent=detail;status.classList.add("storage-ok");status.classList.remove("storage-error");
+  }catch(err){try{localStorage.removeItem(key);}catch{}status.textContent="Проверка не пройдена: "+(err.message||"ошибка записи");status.classList.add("storage-error");status.classList.remove("storage-ok");}
 });
 const now=new Date();$("#today").textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 $("#user-name").value=data.settings.name;updateGreeting();updateProfileVisuals();restoreProfilePhoto();renderProjectSelect();render();

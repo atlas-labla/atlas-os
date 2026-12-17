@@ -1,7 +1,7 @@
 {
   "name":"Atlas OS",
   "short_name":"Atlas OS",
-  "description":"Личная цифровая система — Noble Edition",
+  "description":"Личная цифровая система — Reliability Edition",
   "start_url":"./",
   "scope":"./",
   "display":"standalone",
