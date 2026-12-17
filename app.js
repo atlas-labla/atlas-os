@@ -551,7 +551,7 @@ async function buildBackup(){
   const stores={};
   for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||!key.startsWith("atlas-os-"))continue;const raw=localStorage.getItem(key);if(raw!==null){JSON.parse(raw);stores[key]=raw;}}
   const avatar=await profileAsset("get");
-  return {format:"atlas-os-backup",version:4,appVersion:"4.2.0",exportedAt:new Date().toISOString(),stores,profileAvatar:avatar?await blobToDataUrl(avatar):null};
+  return {format:"atlas-os-backup",version:4,appVersion:"4.2.1",exportedAt:new Date().toISOString(),stores,profileAvatar:avatar?await blobToDataUrl(avatar):null};
 }
 $("#export-data").addEventListener("click",async()=>{
   const button=$("#export-data");button.disabled=true;
@@ -574,7 +574,7 @@ $("#import-data-input").addEventListener("change",async e=>{
     beforeStores={};for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith("atlas-os-"))beforeStores[key]=localStorage.getItem(key);}
     beforeAvatar=await profileAsset("get");
     rollbackReady=true;
-    const safety={format:"atlas-os-backup",version:4,appVersion:"4.2.0",exportedAt:new Date().toISOString(),stores:beforeStores,profileAvatar:beforeAvatar?await blobToDataUrl(beforeAvatar):null};
+    const safety={format:"atlas-os-backup",version:4,appVersion:"4.2.1",exportedAt:new Date().toISOString(),stores:beforeStores,profileAvatar:beforeAvatar?await blobToDataUrl(beforeAvatar):null};
     downloadBackupFile(safety,"atlas-os-safety-before-restore");
     const currentKeys=Object.keys(beforeStores),incomingKeys=Object.keys(backup.stores);
     for(const key of currentKeys){if(!(key in backup.stores))localStorage.removeItem(key);}

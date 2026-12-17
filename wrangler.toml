@@ -1,0 +1,8 @@
+name = "atlas-ai"
+main = "atlas-ai-worker.js"
+compatibility_date = "2026-12-17"
+
+[vars]
+OPENAI_MODEL = "gpt-5.4-mini"
+# After deployment, restrict this to your exact GitHub Pages origin:
+ALLOWED_ORIGIN = "https://atlas-labla.github.io"

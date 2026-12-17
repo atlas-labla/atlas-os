@@ -1,7 +1,7 @@
-const CACHE_NAME = "atlas-os-cache-v4-2-0";
+const CACHE_NAME = "atlas-os-cache-v4-2-1";
 const APP_SHELL = [
   "./", "./index.html", "./styles.css", "./app.js",
-  "./finance-habits.js", "./atlas-command.js", "./manifest.webmanifest", "./icon.svg"
+  "./finance-habits.js", "./atlas-command.js", "./atlas-ai.js", "./manifest.webmanifest", "./icon.svg"
 ];
 
 self.addEventListener("install", event => {
