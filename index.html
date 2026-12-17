@@ -340,7 +340,7 @@
   <div class="atlas-command-backdrop" data-command-close></div>
   <section class="atlas-command-sheet" role="dialog" aria-modal="true" aria-labelledby="atlas-command-title">
     <div class="atlas-command-head"><div><p class="eyebrow">ATLAS COMMAND</p><h2 id="atlas-command-title">Поиск и действия</h2></div><button type="button" class="icon-button" data-command-close aria-label="Закрыть">×</button></div>
-    <label class="atlas-global-search"><span>⌕</span><input id="atlas-global-search" type="search" placeholder="Поиск по задачам, заметкам, проектам, финансам…" autocomplete="off"></label>
+    <form class="atlas-global-search" id="atlas-global-search-form" role="search"><span aria-hidden="true">⌕</span><input id="atlas-global-search" type="search" placeholder="Что найти?" autocomplete="off"><button type="submit" class="atlas-search-submit">Найти</button></form>
     <div id="atlas-search-results" class="atlas-search-results" aria-live="polite"><p class="muted">Начни вводить запрос или выбери действие.</p></div>
     <div class="atlas-quick-actions"><p class="eyebrow">СОЗДАТЬ</p>
       <button type="button" data-quick="task">✓ <span>Задачу</span></button><button type="button" data-quick="event">▦ <span>Событие</span></button>
@@ -354,7 +354,6 @@
   <button class="nav-item active" data-bottom-screen="home"><span>⌂</span><small>Главная</small></button>
   <button class="nav-item" data-bottom-screen="tasks"><span>▤</span><small>Задачи</small></button>
   <button class="nav-item" data-bottom-screen="calendar"><span>▦</span><small>Календарь</small></button>
-  <button class="nav-item" data-bottom-screen="notes"><span>▧</span><small>Заметки</small></button>
   <button class="nav-item" data-bottom-screen="finance"><span>₽</span><small>Финансы</small></button>
   <button class="nav-item" data-bottom-screen="habits"><span>◷</span><small>Ритм</small></button>
 </nav>
